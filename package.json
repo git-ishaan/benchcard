@@ -1,0 +1,55 @@
+{
+  "name": "benchcard",
+  "version": "0.1.0",
+  "description": "Turn real benchmark results into honest, shareable cards: headline speedup, confidence interval, runs and machine.",
+  "keywords": [
+    "benchmark",
+    "hyperfine",
+    "vitest",
+    "criterion",
+    "pytest-benchmark",
+    "performance",
+    "share card",
+    "og image"
+  ],
+  "license": "MIT",
+  "author": "git-ishaan",
+  "type": "module",
+  "bin": {
+    "benchcard": "dist/src/bin.js"
+  },
+  "exports": {
+    ".": "./dist/src/index.js"
+  },
+  "types": "./dist/src/index.d.ts",
+  "files": [
+    "dist/src"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test \"dist/test/*.test.js\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepare": "npm run build"
+  },
+  "dependencies": {
+    "@fontsource/inter": "5.3.0",
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "@resvg/resvg-js": "2.6.2",
+    "satori": "0.63.2"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "typescript": "7.0.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/git-ishaan/benchcard.git"
+  },
+  "homepage": "https://github.com/git-ishaan/benchcard#readme",
+  "bugs": {
+    "url": "https://github.com/git-ishaan/benchcard/issues"
+  }
+}

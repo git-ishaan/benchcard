@@ -1,0 +1,8 @@
+node_modules/
+dist/
+benchcard-output/
+/benchcard.png
+/benchcard.svg
+/benchcard.md
+*.log
+.DS_Store
