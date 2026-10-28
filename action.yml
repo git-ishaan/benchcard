@@ -34,7 +34,7 @@ inputs:
     description: Machine line for the footer. Default is detected on the runner (or taken from the results file).
     default: ""
   comment:
-    description: Post (or update) one comment on the pull request. Needs `pull-requests: write`.
+    description: "Post (or update) one comment on the pull request. Needs `pull-requests: write`."
     default: "true"
   publish-image:
     description: >
