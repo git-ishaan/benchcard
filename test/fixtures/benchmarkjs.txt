@@ -1,0 +1,2 @@
+RegExp#test x 43,946,428 ops/sec ±1.13% (94 runs sampled)
+String#indexOf x 183,803,022 ops/sec ±4.89% (77 runs sampled)
