@@ -29,6 +29,8 @@ export interface RenderOptions {
   description: string;
   /** PNG pixel density. 2 gives sharp images on high-density screens. */
   scale?: number;
+  /** Prefix for the title/desc element ids (default "card"), unique per card when inlining several in one page. */
+  idPrefix?: string;
 }
 
 export interface RenderedCard {
@@ -58,9 +60,10 @@ export async function renderCardTree(tree: CardNode, opts: RenderOptions): Promi
   // Satori's element type comes from React; our plain object tree has the same shape.
   const raw = await satori(tree as Parameters<typeof satori>[0], { ...size, fonts: loadFonts() });
   const height = opts.height ?? Number(/<svg[^>]*\sheight="([\d.]+)"/.exec(raw)?.[1] ?? 0);
+  const id = opts.idPrefix ?? "card";
   const svg = raw.replace(
     /^<svg([^>]*)>/,
-    `<svg$1 role="img" aria-labelledby="card-title card-desc"><title id="card-title">${xml(opts.title)}</title><desc id="card-desc">${xml(opts.description)}</desc>`,
+    `<svg$1 role="img" aria-labelledby="${id}-title ${id}-desc"><title id="${id}-title">${xml(opts.title)}</title><desc id="${id}-desc">${xml(opts.description)}</desc>`,
   );
   const png = new Resvg(svg, { fitTo: { mode: "zoom", value: opts.scale ?? 1 }, font: { loadSystemFonts: false } }).render().asPng();
   return { svg, png, width: opts.width, height };
