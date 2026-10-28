@@ -1,4 +1,4 @@
-export { renderBenchCard, SIZES, THEMES, type Card, type CardOptions, type Size, type Theme } from "./card.js";
+export { renderBenchCard, SIZES, STYLE_NAMES, THEMES, type Card, type CardOptions, type Size, type StyleName, type Theme } from "./card.js";
 export { formatInterval, formatMeasurement, formatTime, headline, type Headline } from "./format.js";
 export { detectMachine, formatMachine } from "./machine.js";
 export { renderMarkdown } from "./markdown.js";

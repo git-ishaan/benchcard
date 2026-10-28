@@ -1,10 +1,14 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { basename, dirname, extname } from "node:path";
+import { basename, dirname, extname, relative, sep } from "node:path";
 import { parseArgs } from "node:util";
-import { renderBenchCard, SIZES, THEMES, type Size, type Theme } from "./card.js";
+import { renderBadge } from "./badge.js";
+import { renderBenchCard, SIZES, STYLE_NAMES, THEMES, type Size } from "./card.js";
 import { formatInterval, formatMeasurement } from "./format.js";
+import { renderHtml } from "./html.js";
+import { injectIntoFile } from "./inject.js";
 import { renderMarkdown } from "./markdown.js";
+import { renderText } from "./text.js";
 import { UserError } from "./model.js";
 import { FORMATS, isFormat, parseInput } from "./parse/index.js";
 import { buildReport, mergeDatasets, type Report } from "./report.js";
@@ -24,10 +28,13 @@ Examples
   hyperfine --export-json r.json 'old-cmd' 'new-cmd'
   benchcard r.json
   benchcard r.json --size readme --markdown --theme light
+  benchcard r.json --style compare --badge --text
+  benchcard r.json --size readme --inject README.md
   benchcard base.json head.json --labels base,head
 
 Card
   -o, --out <path>        Output file (default benchcard.png). An .svg is written next to it.
+      --style <style>     bars (default) · minimal · compare · terminal · gradient
       --size <size>       social (1200×630, default) · square (1080×1080) · readme (wide, all rows)
       --theme <theme>     dark (default) · light
       --accent <hex>      Accent color, e.g. #f97316
@@ -43,8 +50,17 @@ Data
       --format <name>     Skip auto-detection: ${FORMATS.join(", ")}
       --machine <text>    Override the machine line, e.g. "GitHub Actions · ubuntu-24.04 · 4 cores"
 
+Embed formats (written next to the image)
+      --markdown          Markdown: headline, image and table (.md)
+      --badge             README badge "benchmark | 40× faster" (.badge.svg) + shields.io endpoint JSON (.badge.json)
+      --badge-label <s>   Left side of the badge (default "benchmark")
+      --text              Plain-text card for code comments, commits and PRs (.txt; ASCII with --plain)
+      --html              Self-contained HTML snippet with inline SVG and a data table (.html)
+      --inject <file>     Replace the content between <!-- benchcard:start --> and <!-- benchcard:end -->
+                          in a Markdown file with the image and table
+      --inject-id <id>    Target <!-- benchcard:start id=<id> --> to keep several cards in one file
+
 Output
-      --markdown          Also write a Markdown table next to the image (.md)
       --json              Print a machine-readable summary instead of text
   -q, --quiet             Print errors only
       --plain             ASCII output without color or symbols
@@ -59,6 +75,7 @@ const OPTIONS = {
   out: { type: "string", short: "o" },
   size: { type: "string" },
   theme: { type: "string" },
+  style: { type: "string" },
   accent: { type: "string" },
   transparent: { type: "boolean" },
   title: { type: "string" },
@@ -70,6 +87,12 @@ const OPTIONS = {
   format: { type: "string" },
   machine: { type: "string" },
   markdown: { type: "boolean" },
+  badge: { type: "boolean" },
+  "badge-label": { type: "string" },
+  text: { type: "boolean" },
+  html: { type: "boolean" },
+  inject: { type: "string" },
+  "inject-id": { type: "string" },
   json: { type: "boolean" },
   quiet: { type: "boolean", short: "q" },
   plain: { type: "boolean" },
@@ -99,6 +122,8 @@ export async function main(argv: string[]): Promise<number> {
     }
     const size = pick(o.size, SIZES, "social", "--size");
     const theme = pick(o.theme, THEMES, "dark", "--theme");
+    const style = pick(o.style, STYLE_NAMES, "bars", "--style");
+    if (o["inject-id"] !== undefined && o.inject === undefined) throw new UserError("--inject-id needs --inject <file>.");
     if (o.format !== undefined && !isFormat(o.format)) {
       throw new UserError(`Unknown --format "${o.format}". Supported: ${FORMATS.join(", ")}.`);
     }
@@ -110,6 +135,7 @@ export async function main(argv: string[]): Promise<number> {
     const card = await renderBenchCard(report, {
       size,
       theme,
+      style,
       accent: o.accent,
       transparent: o.transparent === true,
       mark: o["no-mark"] !== true,
@@ -122,9 +148,35 @@ export async function main(argv: string[]): Promise<number> {
     const files: Record<string, string> = { png: `${stem}.png`, svg: `${stem}.svg` };
     writeFileSync(files.png as string, card.png);
     writeFileSync(files.svg as string, card.svg);
+    const mark = o["no-mark"] !== true;
     if (o.markdown) {
       files.markdown = `${stem}.md`;
-      writeFileSync(files.markdown, renderMarkdown(report, { image: basename(files.png as string), rawUrl: o["raw-url"], mark: o["no-mark"] !== true }));
+      writeFileSync(files.markdown, renderMarkdown(report, { image: basename(files.png as string), rawUrl: o["raw-url"], mark }));
+    }
+    if (o.badge) {
+      const badge = await renderBadge(report, { label: o["badge-label"], accent: o.accent });
+      files.badge = `${stem}.badge.svg`;
+      files.badgeEndpoint = `${stem}.badge.json`;
+      writeFileSync(files.badge, badge.svg);
+      writeFileSync(files.badgeEndpoint, `${JSON.stringify(badge.endpoint, null, 2)}\n`);
+    }
+    let text: string | undefined;
+    if (o.text) {
+      text = renderText(report, { ascii: plain, mark });
+      files.text = `${stem}.txt`;
+      writeFileSync(files.text, text);
+    }
+    if (o.html) {
+      files.html = `${stem}.html`;
+      const inline = await renderBenchCard(report, { size, theme, style, accent: o.accent, transparent: o.transparent === true, mark, rawUrl: o["raw-url"], idPrefix: `benchcard-${basename(stem)}` });
+      writeFileSync(files.html, renderHtml(report, inline.svg, { width: card.width, rawUrl: o["raw-url"] }));
+    }
+    let injected: boolean | undefined;
+    if (o.inject !== undefined) {
+      // Image paths in the injected Markdown are relative to the file they are injected into.
+      const image = relative(dirname(o.inject), files.png as string).split(sep).join("/");
+      injected = injectIntoFile(o.inject, renderMarkdown(report, { image, rawUrl: o["raw-url"], mark }), o["inject-id"]);
+      files.injected = o.inject;
     }
 
     if (o.json) {
@@ -134,6 +186,8 @@ export async function main(argv: string[]): Promise<number> {
     for (const n of report.notes) out.err(`note: ${n}`);
     for (const w of card.warnings) out.err(`warning: ${w}`);
     out.summary(report, args.positionals, files, card, size);
+    if (injected !== undefined) out.line(`  ${injected ? "updated" : "unchanged"} ${o.inject}`);
+    if (text !== undefined) out.line(`\n${text}`);
     return 0;
   } catch (err) {
     if (err instanceof UserError) return fail(err.message, plain);
@@ -228,7 +282,7 @@ class Output {
       this.line(`  ${"".padEnd(10)}${this.dim(`${card.hiddenRows} result(s) didn't fit the ${size} card; --size readme shows all`)}`);
     }
     this.line();
-    const written = [`${files.png} (${card.width}×${card.height})`, files.svg, files.markdown].filter(Boolean).join(" · ");
+    const written = [`${files.png} (${card.width}×${card.height})`, files.svg, files.markdown, files.badge, files.badgeEndpoint, files.text, files.html].filter(Boolean).join(" · ");
     this.line(`  wrote ${written}`);
   }
 }
