@@ -17,8 +17,8 @@ That's it: benchcard reads the results file your benchmark tool already writes a
 - **A headline the data supports.** "40× faster", "3% faster" or "No clear difference" — chosen by a 95% confidence interval, never by hope.
 - **The method on every card.** Tool, number of runs, and the machine (CPU, cores, memory, OS, runtime) are always in the footer.
 - **Six benchmark tools, zero config.** hyperfine, vitest bench, tinybench, `go test -bench`, Rust criterion and pytest-benchmark, plus Benchmark.js. Format is detected automatically.
-- **Sizes for where you post.** Social (1200×630), square (1080×1080) and a README size that shows every result at 2× sharpness.
-- **A table for screen readers and docs.** `--markdown` writes the same numbers as an accessible Markdown table.
+- **Five card styles, three sizes.** `bars`, `minimal`, `compare`, `terminal` and `gradient`, each at social (1200×630), square (1080×1080) or README size (every result, 2× sharp).
+- **Embed it anywhere.** A README badge, a plain-text card for code comments and commits, an HTML snippet for docs sites, a Markdown table, and `--inject` to keep a README section up to date.
 - **Pull request cards.** A GitHub Action that comments the card on every PR.
 
 ## Quick start
@@ -81,6 +81,67 @@ Every image below was made by benchcard from real benchmark runs in [`test/fixtu
 
 <img src="docs/images/square-light.png" width="420" alt="Square light card reading: test_pickle is 2.7× faster than test_json">
 
+## Card styles
+
+Pick one with `--style`. All styles work with every size, both themes and `--accent`. These were made from the same real `go test -bench` run:
+
+| `bars` (default) | `minimal` |
+|---|---|
+| <img src="docs/images/style-bars.png" width="400" alt="bars style: 9.6× faster with one bar per result"> | <img src="docs/images/style-minimal.png" width="400" alt="minimal style: a very large 9.6× faster headline"> |
+| **`compare`**: before → after, big numbers | **`terminal`**: a terminal window for dev-tool launches |
+| <img src="docs/images/style-compare.png" width="400" alt="compare style: plus 5.48 µs before, builder 569 ns after"> | <img src="docs/images/style-terminal.png" width="400" alt="terminal style: results inside a terminal window"> |
+| **`gradient`**: bold, made for feeds | **`gradient --accent "#2563eb"`** |
+| <img src="docs/images/style-gradient.png" width="400" alt="gradient style in green"> | <img src="docs/images/style-gradient-blue.png" width="400" alt="gradient style in blue, 28× faster key lookup"> |
+
+`compare` shows only the headline pair; use `bars` when every result matters.
+
+## Embed it anywhere
+
+Every format below is written next to the image and uses exactly the same numbers.
+
+**README badge**: `--badge` writes `benchcard.badge.svg` plus a [shields.io endpoint](https://shields.io/badges/endpoint-badge) JSON:
+
+<img src="docs/images/badge-go.svg" alt="benchmark: 9.6× faster"> <img src="docs/images/badge-lookup.svg" alt="lookup: 28× faster"> <img src="docs/images/badge-unclear.svg" alt="refactor: no clear difference">
+
+```markdown
+![benchmark](docs/benchcard.badge.svg)
+```
+
+Green when faster, amber when slower, gray when there's no clear difference. Change the left side with `--badge-label`. (The gray badge is made from the sample file `test/fixtures/hyperfine-same.json`.)
+
+**Text card**: `--text` writes `benchcard.txt` for code comments, commit messages, PR descriptions and terminals (`--plain` makes it ASCII):
+
+```
+┌─ String building in Go ──────────────────────────────────────┐
+│ builder is 9.6× faster than plus (95% CI 9.6–9.7×)           │
+│                                                              │
+│ builder  ██▌                       569 ns ± 0.66             │
+│ plus     ████████████████████████  5.48 µs ± 0.038  baseline │
+│                                                              │
+│ go test -bench · 6 runs each                                 │
+│ Apple M4 Pro · macOS                                         │
+└────────────────────────────────────────────────── benchcard ─┘
+```
+
+**Keep a README section up to date**: put two markers where the card should go, then run `--inject` (locally or in CI):
+
+```markdown
+## Performance
+
+<!-- benchcard:start -->
+<!-- benchcard:end -->
+```
+
+```bash
+benchcard results.json --size readme -o docs/bench.png --inject README.md
+```
+
+benchcard replaces only what's between the markers with the image and table, with the image path relative to the README. Several cards in one file: `<!-- benchcard:start id=search -->` and `--inject-id search`. Re-running with the same data leaves the file unchanged.
+
+**HTML snippet**: `--html` writes a self-contained `<figure>` with the card as inline, responsive SVG, a caption, and the data as a real `<table>`. No scripts, no external requests: paste it into a docs site or blog post.
+
+**Markdown and JSON**: `--markdown` writes headline + image + table; `--json` prints every number for your own tooling.
+
 ## Supported inputs
 
 | Tool | How to export | Raw samples used? |
@@ -107,12 +168,15 @@ Everything is a flag; there is no config file. The ones you'll use most:
 | Flag | What it does |
 |------|--------------|
 | `-o, --out <path>` | Output file (default `benchcard.png`; the `.svg` is written next to it) |
+| `--style bars\|minimal\|compare\|terminal\|gradient` | Card style (default `bars`) |
 | `--size social\|square\|readme` | Card size (default `social`) |
 | `--theme dark\|light`, `--accent <hex>`, `--transparent` | Look |
 | `--baseline <name>` | What to compare against (default: the second fastest) |
 | `--group <name>`, `--labels a,b` | Pick a group; rename results |
 | `--machine <text>` | Replace the machine line (for example when the benchmark ran in CI) |
-| `--markdown`, `--json` | Also write a Markdown table; print a JSON summary |
+| `--badge`, `--text`, `--html`, `--markdown` | Also write a badge, a text card, an HTML snippet, a Markdown table |
+| `--inject <file>` | Update the section between `benchcard:start` / `benchcard:end` markers |
+| `--json` | Print a JSON summary |
 
 Run `benchcard --help` or read the [guide](docs/guide.md) for the rest.
 
@@ -128,6 +192,7 @@ steps:
   - uses: git-ishaan/benchcard@main
     with:
       results: bench.json
+      style: compare        # any card style
       publish-image: true   # show the image inline in the comment
 ```
 

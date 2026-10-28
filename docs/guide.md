@@ -5,6 +5,8 @@ Everything you need to go from benchmark results to a card you can post. Read to
 - [1. Install](#1-install)
 - [2. Quick start](#2-quick-start)
 - [3. Commands and flags](#3-commands-and-flags)
+- [Card styles](#card-styles)
+- [Embed formats](#embed-formats)
 - [4. Supported inputs](#4-supported-inputs)
 - [5. How the headline is chosen](#5-how-the-headline-is-chosen)
 - [6. GitHub Action](#github-action)
@@ -63,6 +65,7 @@ benchcard <results...> [options]
 | Flag | Default | What it does |
 |------|---------|--------------|
 | `-o, --out <path>` | `benchcard.png` | Output file. The `.svg` (and `.md` with `--markdown`) is written next to it with the same name. Folders are created if needed. |
+| `--style <style>` | `bars` | `bars` · `minimal` · `compare` · `terminal` · `gradient` (see [Card styles](#card-styles)) |
 | `--size <size>` | `social` | `social` 1200×630 · `square` 1080×1080 · `readme` 1200 wide, height fits every result, PNG at 2× density |
 | `--theme <theme>` | `dark` | `dark` or `light` |
 | `--accent <hex>` | green | Accent color for the headline number and the winning bar, e.g. `#f97316`. benchcard warns when contrast is below 3:1. |
@@ -86,6 +89,12 @@ benchcard <results...> [options]
 | Flag | What it does |
 |------|--------------|
 | `--markdown` | Also write a Markdown file: headline, image link and a table with the same numbers as the card |
+| `--badge` | Also write a README badge (`.badge.svg`) and a shields.io endpoint file (`.badge.json`) |
+| `--badge-label <text>` | Left side of the badge (default `benchmark`) |
+| `--text` | Also write a plain-text card (`.txt`) for code comments, commits and PRs. ASCII with `--plain`. Printed to the terminal too. |
+| `--html` | Also write a self-contained HTML snippet (`.html`): inline responsive SVG, caption and data table |
+| `--inject <file>` | Replace the content between `<!-- benchcard:start -->` and `<!-- benchcard:end -->` in a Markdown file |
+| `--inject-id <id>` | Target `<!-- benchcard:start id=<id> -->` instead, to keep several cards in one file |
 | `--json` | Print a JSON summary (headline, interval, every result in seconds, machine, written files) instead of text |
 | `-q, --quiet` | Print errors only |
 | `--plain` | ASCII only, no color (for logs and screen readers) |
@@ -109,6 +118,87 @@ cat results.json | benchcard - --json -o card.png | jq -r .headline.sentence
 # The benchmark ran in CI but you render the card locally
 benchcard results.json --machine "GitHub Actions · ubuntu-24.04 · 4 vCPU"
 ```
+
+## Card styles
+
+| Style | Best for | What's on it |
+|-------|----------|--------------|
+| `bars` (default) | Most posts and READMEs | Headline, interval, one bar per result, method footer |
+| `minimal` | Social posts where one number matters | A very large headline, the interval and the method footer |
+| `compare` | Before/after stories (a fix, an upgrade) | Baseline and headline result side by side as big numbers, then the verdict. Other results are counted, not drawn. |
+| `terminal` | Developer-tool launches | The results inside a terminal window, mono type |
+| `gradient` | Standing out in a feed | An accent-colored background; the text color (white or near-black) is picked for contrast automatically |
+
+Every style works with every `--size`, both `--theme`s and `--accent`, and keeps the method footer. Examples are in the [README](../README.md#card-styles).
+
+```bash
+benchcard results.json --style compare
+benchcard results.json --style gradient --accent "#2563eb" --size square
+benchcard results.json --style terminal --theme light
+```
+
+## Embed formats
+
+All formats use the same numbers as the card and are written next to it (same name, different extension). Combine as many as you like: `benchcard r.json --badge --text --html --markdown`.
+
+### Badge (`--badge`)
+
+`benchcard.badge.svg` is a small "benchmark | 40× faster" badge: green when faster (your `--accent`), amber when slower, gray when there's no clear difference.
+
+```markdown
+![benchmark](docs/benchcard.badge.svg)
+```
+
+`benchcard.badge.json` is a [shields.io endpoint](https://shields.io/badges/endpoint-badge) file. Commit it (or publish it anywhere public) and use shields' styling:
+
+```markdown
+![benchmark](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/<you>/<repo>/main/docs/benchcard.badge.json)
+```
+
+### Text card (`--text`)
+
+`benchcard.txt` is a boxed plain-text card. It's also printed after the summary, so you can copy it straight from the terminal. Use it in:
+
+- **Code comments**, next to the optimised function: `sed 's/^/\/\/ /' benchcard.txt` prefixes every line with `// `.
+- **Commit messages**: `git commit -m "perf: faster parser" -m "$(cat benchcard.txt)"`.
+- **PR descriptions and issues**: paste inside a fenced code block.
+
+Add `--plain` for ASCII only (`+`, `-`, `|`, `#`) when the target doesn't handle Unicode.
+
+### HTML snippet (`--html`)
+
+`benchcard.html` is a `<figure>` you can paste into any page: the card as inline SVG that scales to its container, a caption with the headline sentence, and a `<details>` table with every number. It has no scripts and makes no requests. Element ids are prefixed with the output name, so several snippets can share a page.
+
+### Keep a README section up to date (`--inject`)
+
+Add markers where the card should go:
+
+```markdown
+<!-- benchcard:start -->
+<!-- benchcard:end -->
+```
+
+```bash
+benchcard results.json --size readme -o docs/bench.png --inject README.md
+```
+
+Only the text between the markers is replaced: headline, image (path relative to the README) and table. Running again with the same results leaves the file untouched, so it's safe in CI. For several cards in one file, name the blocks:
+
+```markdown
+<!-- benchcard:start id=parse -->
+<!-- benchcard:end -->
+<!-- benchcard:start id=search -->
+<!-- benchcard:end -->
+```
+
+```bash
+benchcard parse.json  -o docs/parse.png  --inject README.md --inject-id parse
+benchcard search.json -o docs/search.png --inject README.md --inject-id search
+```
+
+### Markdown and JSON
+
+`--markdown` writes `benchcard.md` (headline, image, table). `--json` prints every number in seconds plus the written file paths, for your own scripts.
 
 ## 4. Supported inputs
 
@@ -231,7 +321,7 @@ jobs:
 |-------|---------|--------------|
 | `results` | required | Results file(s), space separated, or a criterion directory |
 | `labels`, `baseline`, `group`, `title` | empty | Same as the CLI flags |
-| `size`, `theme`, `accent` | `readme`, `dark`, green | Same as the CLI flags |
+| `style`, `size`, `theme`, `accent` | `bars`, `readme`, `dark`, green | Same as the CLI flags |
 | `machine` | detected on the runner | Same as `--machine` |
 | `comment` | `true` | Post or update one comment on the pull request |
 | `publish-image` | `false` | Commit the PNG to `image-branch` so the comment shows it inline. Without it the comment has the table and a link to the artifact. |
@@ -264,6 +354,8 @@ Pull requests from forks get a read-only token, so the comment step fails there.
 | `No group named "x". Groups in this input: ...` | Copy one of the listed names, or any unique part of it. |
 | `Two results are both named "x"` | You combined files with the same result names. Add `--labels base,head`. |
 | `--labels has 1 name(s) but the input has 2 result(s)` | Give one label per result, in input order. |
+| `No <!-- benchcard:start --> marker in README.md` | Add the two marker lines where the card should go (the message prints them). With `--inject-id x`, the start marker must be `<!-- benchcard:start id=x -->`. |
+| `--inject-id needs --inject <file>` | Pass the file too: `--inject README.md --inject-id x`. |
 | `--accent must be a hex color` | Use `#rgb` or `#rrggbb`, quoted in the shell: `--accent "#f97316"`. |
 | `warning: Accent ... has low contrast` | The card still renders, but the headline may be hard to read. Pick a lighter accent for dark, darker for light. |
 | Machine line shows your laptop, but the benchmark ran in CI | Pass `--machine "..."`. benchcard can only detect the computer it runs on unless the tool records hardware. |
