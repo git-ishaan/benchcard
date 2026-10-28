@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
@@ -63,6 +63,29 @@ describe("benchcard CLI", () => {
       assert.equal(r.code, 2, `args ${args.join(" ")}`);
       assert.match(r.stderr, /^benchcard: /);
     }
+  });
+
+  it("writes every embed format and injects into a Markdown file", async () => {
+    const readme = join(dir, "README.md");
+    writeFileSync(readme, "# Demo\n\n<!-- benchcard:start -->\n<!-- benchcard:end -->\n");
+    const out = join(dir, "cards", "all.png");
+    const r = await run(fixture("hyperfine-two.json"), "-o", out, "--style", "compare", "--badge", "--text", "--html", "--inject", readme);
+    assert.equal(r.code, 0, r.stderr);
+    for (const ext of [".png", ".svg", ".badge.svg", ".badge.json", ".txt", ".html"]) {
+      assert.ok(existsSync(join(dir, "cards", `all${ext}`)), `missing all${ext}`);
+    }
+    assert.match(r.stdout, /updated .*README\.md/);
+    assert.match(r.stdout, /┌─ new vs old/);
+    assert.match(readFileSync(readme, "utf8"), /!\[new is 40× faster than old\]\(cards\/all\.png\)/);
+    const again = await run(fixture("hyperfine-two.json"), "-o", out, "--style", "compare", "--inject", readme);
+    assert.match(again.stdout, /unchanged .*README\.md/);
+  });
+
+  it("rejects --inject-id without --inject and unknown styles", async () => {
+    assert.equal((await run(fixture("hyperfine-two.json"), "--inject-id", "x", "-o", join(dir, "x.png"))).code, 2);
+    const r = await run(fixture("hyperfine-two.json"), "--style", "neon", "-o", join(dir, "x.png"));
+    assert.equal(r.code, 2);
+    assert.match(r.stderr, /Unknown --style "neon"/);
   });
 
   it("--help and --version", async () => {

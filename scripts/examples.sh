@@ -30,6 +30,22 @@ benchcard $f/hyperfine-two.json $f/hyperfine-same.json --labels old,new,a,b --si
 benchcard - --json -o "$out/stdin.png" < $f/hyperfine-two.json > "$out/summary.json"
 benchcard $f/hyperfine-two.json --machine "GitHub Actions · ubuntu-24.04 · 4 cores" --plain -o "$out/plain.png"
 
+# Card styles
+for style in bars minimal compare terminal gradient; do
+  benchcard $f/go-bench.txt --style "$style" -o "$out/style-$style.png"
+done
+benchcard $f/tinybench-lookup.json --style gradient --accent "#2563eb" --baseline "Array#includes" -o "$out/gradient-blue.png"
+
+# Embed formats
+benchcard $f/hyperfine-two.json --badge --badge-label "cold start" -o "$out/embed.png"
+benchcard $f/hyperfine-two.json --text -o "$out/embed.png"
+benchcard $f/hyperfine-two.json --text --plain -o "$out/embed-ascii.png"
+benchcard $f/hyperfine-two.json --html -o "$out/embed.png"
+printf '# Demo\n\n<!-- benchcard:start -->\n<!-- benchcard:end -->\n\n<!-- benchcard:start id=lookup -->\n<!-- benchcard:end -->\n' > "$out/README.md"
+benchcard $f/hyperfine-two.json --size readme -o "$out/cards/cold.png" --inject "$out/README.md"
+benchcard $f/tinybench-lookup.json --size readme -o "$out/cards/lookup.png" --inject "$out/README.md" --inject-id lookup
+grep -q "cards/cold.png" "$out/README.md" && grep -q "cards/lookup.png" "$out/README.md"
+
 # Errors must exit with code 2.
 set +e
 benchcard $f/hyperfine-one-run.json -o "$out/x.png" 2> /dev/null
