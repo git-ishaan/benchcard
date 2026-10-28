@@ -1,0 +1,160 @@
+# benchcard
+
+**Turn real benchmark results into an honest, shareable card — headline speedup, confidence interval, runs and machine included.**
+
+<p align="center">
+  <img src="docs/images/hero.png" width="720" alt="Card reading: builder is 9.6× faster than plus, 95% CI 9.6–9.7×, measured with go test -bench, 6 runs each, on an Apple M4 Pro running macOS">
+</p>
+
+```bash
+benchcard results.json
+```
+
+That's it: benchcard reads the results file your benchmark tool already writes and produces `benchcard.png` and `benchcard.svg`.
+
+## What it gives you
+
+- **A headline the data supports.** "40× faster", "3% faster" or "No clear difference" — chosen by a 95% confidence interval, never by hope.
+- **The method on every card.** Tool, number of runs, and the machine (CPU, cores, memory, OS, runtime) are always in the footer.
+- **Six benchmark tools, zero config.** hyperfine, vitest bench, tinybench, `go test -bench`, Rust criterion and pytest-benchmark, plus Benchmark.js. Format is detected automatically.
+- **Sizes for where you post.** Social (1200×630), square (1080×1080) and a README size that shows every result at 2× sharpness.
+- **A table for screen readers and docs.** `--markdown` writes the same numbers as an accessible Markdown table.
+- **Pull request cards.** A GitHub Action that comments the card on every PR.
+
+## Quick start
+
+> benchcard is not on npm yet. Until it is, install it from GitHub (needs access to this repository):
+>
+> ```bash
+> npm install -g github:git-ishaan/benchcard
+> ```
+>
+> Once published, `npx benchcard results.json` will work with no install.
+
+1. Benchmark two or more things and export the results. With [hyperfine](https://github.com/sharkdp/hyperfine):
+
+   ```bash
+   hyperfine --warmup 3 --runs 50 --export-json results.json -n old 'node old.js' -n new 'node new.js'
+   ```
+
+2. Make the card:
+
+   ```bash
+   benchcard results.json
+   ```
+
+   ```
+   benchcard · reading results.json (hyperfine, 2 results, 50 runs each)
+
+     new  12.4 ms ± 0.33
+     old  498 ms ± 5.2  baseline
+
+     Headline  40× faster  (95% CI 39.9–40.5×)
+               new is 40× faster than old
+     Machine   Apple M4 Pro · 14 cores · 24 GB · macOS 27.0.1
+               detected on this computer; pass --machine "…" if the benchmark ran elsewhere
+
+     wrote benchcard.png (1200×630) · benchcard.svg
+   ```
+
+3. Post `benchcard.png`. Want it in your README instead?
+
+   ```bash
+   benchcard results.json --size readme --markdown
+   ```
+
+The [usage guide](docs/guide.md) has every flag, every input format and troubleshooting.
+
+## Examples
+
+Every image below was made by benchcard from real benchmark runs in [`test/fixtures`](test/fixtures).
+
+**Several results, compared against a chosen baseline** (`--size readme --baseline "Array#includes"`):
+
+<img src="docs/images/lookup-readme.png" width="720" alt="Card reading: in operator is 28× faster than Array#includes, with five results shown as bars">
+
+**A close call stays a close call.** Without `--baseline`, the fastest result is compared with the runner-up, so you can't accidentally oversell:
+
+<img src="docs/images/close-call.png" width="720" alt="Card reading: in operator is 3% faster than Map#has, approx. 95% CI 1.025–1.029×">
+
+**Light theme, square, custom accent** (`--theme light --size square --accent "#2563eb"`):
+
+<img src="docs/images/square-light.png" width="420" alt="Square light card reading: test_pickle is 2.7× faster than test_json">
+
+## Supported inputs
+
+| Tool | How to export | Raw samples used? |
+|------|---------------|-------------------|
+| [hyperfine](https://github.com/sharkdp/hyperfine) | `hyperfine --export-json r.json 'a' 'b'` | yes (bootstrap interval) |
+| [vitest bench](https://vitest.dev/guide/features.html#benchmarking) (v1–v4) | `vitest bench --run --outputJson r.json` | summary statistics |
+| [tinybench](https://github.com/tinylibs/tinybench) | save `bench.tasks` as JSON (see the [guide](docs/guide.md#tinybench)) | summary statistics |
+| Go | `go test -bench . -count 10 > bench.txt` | yes, one per `-count` run |
+| Rust [criterion](https://github.com/bheisler/criterion.rs) | `cargo bench`, then pass `target/criterion` | yes |
+| Rust [cargo-criterion](https://github.com/bheisler/cargo-criterion) | `cargo criterion --message-format=json > r.jsonl` | yes |
+| [pytest-benchmark](https://github.com/ionelmc/pytest-benchmark) | `pytest --benchmark-json=r.json --benchmark-save-data` | yes, with `--benchmark-save-data` |
+| [Benchmark.js](https://benchmarkjs.com/) | save the `cycle` lines (`String(event.target)`) to a file | summary statistics |
+
+Inputs with several groups (vitest `describe` blocks, Go sub-benchmarks, criterion groups, pytest-benchmark groups) use the first group with two or more results; pick another with `--group`. Several files can be combined: `benchcard base.json head.json --labels base,head`.
+
+## Privacy
+
+benchcard runs entirely on your machine. It makes **no network requests** and collects no telemetry. Machine details come from the results file when the tool records them, otherwise from the computer you run benchcard on — `--machine "…"` replaces them. The GitHub Action talks only to the GitHub API of the repository it runs in.
+
+## Configuration
+
+Everything is a flag; there is no config file. The ones you'll use most:
+
+| Flag | What it does |
+|------|--------------|
+| `-o, --out <path>` | Output file (default `benchcard.png`; the `.svg` is written next to it) |
+| `--size social\|square\|readme` | Card size (default `social`) |
+| `--theme dark\|light`, `--accent <hex>`, `--transparent` | Look |
+| `--baseline <name>` | What to compare against (default: the second fastest) |
+| `--group <name>`, `--labels a,b` | Pick a group; rename results |
+| `--machine <text>` | Replace the machine line (for example when the benchmark ran in CI) |
+| `--markdown`, `--json` | Also write a Markdown table; print a JSON summary |
+
+Run `benchcard --help` or read the [guide](docs/guide.md) for the rest.
+
+## GitHub Action
+
+```yaml
+permissions:
+  pull-requests: write   # post the comment
+  contents: write        # only for publish-image
+steps:
+  - uses: actions/checkout@v4
+  - run: hyperfine --export-json bench.json 'old-cmd' 'new-cmd'
+  - uses: git-ishaan/benchcard@main
+    with:
+      results: bench.json
+      publish-image: true   # show the image inline in the comment
+```
+
+The action writes the table to the job summary, uploads the card files as an artifact and keeps **one** comment per pull request up to date. All inputs are in the [guide](docs/guide.md#github-action) and a working example is in [`.github/workflows/benchmark.yml`](.github/workflows/benchmark.yml).
+
+## How it works
+
+1. **Parse.** Each tool's output is read into the same shape: name, mean, standard deviation, number of runs and, when available, every raw sample.
+2. **Compare.** The ratio of means comes with a 95% confidence interval: a seeded bootstrap when raw samples exist, otherwise a log-normal interval from each mean's standard error (labelled "approx.").
+3. **Word it honestly.** If the interval includes 1.0, the headline is "No clear difference" and there is no flag to change it. Otherwise ≥ 10× rounds to whole numbers, 1.1–10× to one decimal, and smaller gains are shown as a percentage.
+4. **Render.** The card is laid out with [Satori](https://github.com/vercel/satori) and rasterised with [resvg](https://github.com/yisibl/resvg-js). Text is converted to paths, so the SVG looks the same everywhere, and it carries a `<title>` and `<desc>` for screen readers. The same input always produces the same card.
+
+## Compared with alternatives
+
+| | benchcard | Screenshot of the terminal | Hand-made image (Figma, Keynote) | hyperfine `--export-markdown` |
+|---|---|---|---|---|
+| Ready to post as an image | ✅ | ⚠️ hard to read | ✅ | ❌ table only |
+| Runs, spread and machine shown | ✅ always | ⚠️ sometimes | ❌ usually missing | ⚠️ no machine |
+| Refuses unsupported claims | ✅ | ❌ | ❌ | ❌ |
+| Time to make | seconds | seconds | minutes to hours | seconds |
+
+Dashboards such as [github-action-benchmark](https://github.com/benchmark-action/github-action-benchmark) track performance over time; benchcard is for one honest, shareable comparison and pairs well with them.
+
+## Contributing
+
+Bug reports and pull requests are welcome — new input parsers are the easiest place to start. See [CONTRIBUTING.md](CONTRIBUTING.md). Please report security issues privately as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE)

@@ -1,0 +1,29 @@
+name: Support a new benchmark tool
+description: Ask for (or offer to add) a parser for another tool
+labels: [enhancement, parser]
+body:
+  - type: input
+    id: tool
+    attributes:
+      label: Tool
+      placeholder: JMH, BenchmarkDotNet, google/benchmark ...
+    validations:
+      required: true
+  - type: textarea
+    id: export
+    attributes:
+      label: How to export results
+      description: The command that writes a results file
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Sample output
+      description: Attach a real results file (remove anything private)
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contribution
+      options:
+        - label: I'd like to open the pull request myself

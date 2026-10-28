@@ -1,0 +1,35 @@
+name: Bug report
+description: Something doesn't work as documented
+labels: [bug]
+body:
+  - type: input
+    id: command
+    attributes:
+      label: Command
+      description: The exact benchcard command you ran
+      placeholder: benchcard results.json --size readme
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: Full terminal output, or a description of what's wrong with the card
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: tool
+    attributes:
+      label: Benchmark tool and version
+      placeholder: hyperfine 1.18.0
+  - type: input
+    id: env
+    attributes:
+      label: benchcard version, Node version, OS
+      placeholder: benchcard 0.1.0 · Node 22.11 · macOS 15
+  - type: textarea
+    id: file
+    attributes:
+      label: Results file
+      description: Attach it if you can share it (remove anything private)
