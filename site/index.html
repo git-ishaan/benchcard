@@ -157,6 +157,17 @@
     @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .show-light { display: block; } :root:not([data-theme="dark"]) .show-dark { display: none; } }
     :root[data-theme="light"] .show-light { display: block; } :root[data-theme="light"] .show-dark { display: none; }
 
+    .styles { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .styles figure { margin: 0; }
+    .styles figcaption { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--muted); margin-top: 10px; }
+    .styles figcaption code { color: var(--fg); }
+    .embed { display: grid; gap: 14px; grid-template-columns: 1fr; }
+    @media (min-width: 760px) { .embed { grid-template-columns: 1fr 1fr; } }
+    .embed .card { display: flex; flex-direction: column; gap: 4px; }
+    .embed .card pre { margin: 12px 0 0; padding: 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); overflow-x: auto; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .badges img { height: 20px; width: auto; display: inline-block; }
+    .tag { font: 500 12px var(--mono); color: var(--accent); }
     .privacy { display: grid; gap: 28px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
     .checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
     .checks li { display: flex; gap: 12px; color: var(--muted); }
@@ -208,7 +219,8 @@
       <a class="brand" href="#top" aria-label="benchcard home"><span class="brand-mark" aria-hidden="true"></span>benchcard</a>
       <nav class="nav-links" aria-label="Main">
         <a class="hide-sm" href="#how">How it works</a>
-        <a class="hide-sm" href="#examples">Examples</a>
+        <a class="hide-sm" href="#styles">Styles</a>
+        <a class="hide-sm" href="#embed">Embed</a>
         <a href="https://github.com/git-ishaan/benchcard/blob/main/docs/guide.md">Guide</a>
         <a href="https://github.com/git-ishaan/benchcard">GitHub</a>
         <button class="icon-btn" id="theme" type="button" aria-label="Switch color theme">
@@ -350,6 +362,70 @@ hyperfine --export-json r.json \
             <div class="frame"><img src="img/square-light.png" width="1080" height="1080" loading="lazy" alt="Square light card: test_pickle is 2.7× faster than test_json, pytest-benchmark"></div>
             <figcaption><code>--size square --theme light --accent "#2563eb"</code></figcaption>
           </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="styles" aria-labelledby="styles-title">
+      <div class="wrap">
+        <p class="eyebrow">Five styles</p>
+        <h2 id="styles-title">One run, the look that fits the post.</h2>
+        <p class="section-lede">Every style works at every size, in both themes and with your accent color. All six cards below come from the same real <code>go test -bench</code> run (the blue one from a tinybench run).</p>
+        <div class="styles">
+          <figure class="reveal"><div class="frame"><img src="img/style-bars.png" width="1200" height="630" loading="lazy" alt="bars style: builder is 9.6× faster than plus, one bar per result"></div><figcaption><span>Bars for every result</span><code>--style bars</code></figcaption></figure>
+          <figure class="reveal"><div class="frame"><img src="img/style-minimal.png" width="1200" height="630" loading="lazy" alt="minimal style: a very large 9.6× faster headline"></div><figcaption><span>Just the claim</span><code>--style minimal</code></figcaption></figure>
+          <figure class="reveal"><div class="frame"><img src="img/style-compare.png" width="1200" height="630" loading="lazy" alt="compare style: plus 5.48 µs before, builder 569 ns after"></div><figcaption><span>Before → after</span><code>--style compare</code></figcaption></figure>
+          <figure class="reveal"><div class="frame"><img src="img/style-terminal.png" width="1200" height="630" loading="lazy" alt="terminal style: the results inside a terminal window"></div><figcaption><span>For dev-tool launches</span><code>--style terminal</code></figcaption></figure>
+          <figure class="reveal"><div class="frame"><img src="img/style-gradient.png" width="1200" height="630" loading="lazy" alt="gradient style in green"></div><figcaption><span>Made for feeds</span><code>--style gradient</code></figcaption></figure>
+          <figure class="reveal"><div class="frame"><img src="img/style-gradient-blue.png" width="1200" height="630" loading="lazy" alt="gradient style in blue: in operator is 28× faster than Array#includes"></div><figcaption><span>Your brand color</span><code>--accent "#2563eb"</code></figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="embed" aria-labelledby="embed-title">
+      <div class="wrap">
+        <p class="eyebrow">Embed anywhere</p>
+        <h2 id="embed-title">Not just an image.</h2>
+        <p class="section-lede">The same numbers, in the format your README, code, docs or CI needs. Add any combination of flags; each file is written next to the card.</p>
+        <div class="embed">
+          <article class="card reveal">
+            <span class="tag">--badge</span>
+            <h3>README badge</h3>
+            <p>An SVG badge plus a shields.io endpoint file. Green when faster, amber when slower, gray when there's no clear difference (the gray one here uses sample data).</p>
+            <div class="badges"><img src="img/badge-go.svg" alt="benchmark: 9.6× faster"><img src="img/badge-lookup.svg" alt="lookup: 28× faster"><img src="img/badge-unclear.svg" alt="refactor: no clear difference"></div>
+          </article>
+          <article class="card reveal">
+            <span class="tag">--inject README.md</span>
+            <h3>Self-updating README</h3>
+            <p>Replaces only what's between two markers with the image and table. Same data, unchanged file, so it's safe to run in CI.</p>
+<pre>&lt;!-- benchcard:start --&gt;
+<span class="c" style="color:var(--faint)">… card and table, kept up to date …</span>
+&lt;!-- benchcard:end --&gt;</pre>
+          </article>
+          <article class="card reveal" style="grid-column: 1 / -1">
+            <span class="tag">--text</span>
+            <h3>Text card for code comments, commits and PRs</h3>
+            <p>Box drawing by default, pure ASCII with <code>--plain</code>. Also printed in the terminal, ready to copy.</p>
+<pre>┌─ String building in Go ──────────────────────────────────────┐
+│ builder is 9.6× faster than plus (95% CI 9.6–9.7×)           │
+│                                                              │
+│ builder  ██▌                       569 ns ± 0.66             │
+│ plus     ████████████████████████  5.48 µs ± 0.038  baseline │
+│                                                              │
+│ go test -bench · 6 runs each                                 │
+│ Apple M4 Pro · macOS                                         │
+└────────────────────────────────────────────────── benchcard ─┘</pre>
+          </article>
+          <article class="card reveal">
+            <span class="tag">--html</span>
+            <h3>HTML snippet</h3>
+            <p>A <code>&lt;figure&gt;</code> with the card as inline responsive SVG, a caption and a real data table. No scripts, no requests.</p>
+          </article>
+          <article class="card reveal">
+            <span class="tag">--markdown · --json</span>
+            <h3>Markdown and JSON</h3>
+            <p>A headline, image and table for docs, or every number in seconds for your own tooling.</p>
+          </article>
         </div>
       </div>
     </section>
