@@ -20,6 +20,7 @@ function render() {
   flag("baseline", "BASELINE");
   flag("group", "GROUP");
   flag("title", "TITLE");
+  flag("style", "STYLE");
   flag("size", "SIZE");
   flag("theme", "THEME");
   flag("accent", "ACCENT");

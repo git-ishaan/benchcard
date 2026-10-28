@@ -21,6 +21,9 @@ inputs:
   title:
     description: Small title shown above the headline.
     default: ""
+  style:
+    description: bars, minimal, compare, terminal or gradient.
+    default: bars
   size:
     description: social, square or readme.
     default: readme
@@ -94,6 +97,7 @@ runs:
         INPUT_BASELINE: ${{ inputs.baseline }}
         INPUT_GROUP: ${{ inputs.group }}
         INPUT_TITLE: ${{ inputs.title }}
+        INPUT_STYLE: ${{ inputs.style }}
         INPUT_SIZE: ${{ inputs.size }}
         INPUT_THEME: ${{ inputs.theme }}
         INPUT_ACCENT: ${{ inputs.accent }}
