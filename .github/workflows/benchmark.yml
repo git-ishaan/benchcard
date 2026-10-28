@@ -1,0 +1,29 @@
+# Example of the benchcard GitHub Action, run on this repository's own pull requests.
+# Copy this file into your project and replace the benchmark step with your own.
+name: Benchmark card
+
+on:
+  pull_request:
+
+permissions:
+  contents: write # only needed for publish-image
+  pull-requests: write # to post the comment
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -y -q hyperfine
+      - name: Benchmark
+        run: |
+          seq 300000 | shuf > numbers.txt
+          hyperfine -N --warmup 3 --runs 30 \
+            -n "sort -n" 'sort -n numbers.txt' \
+            -n "sort -n --parallel=1" 'sort -n --parallel=1 numbers.txt' \
+            --export-json bench.json
+      - uses: ./ # in your project: git-ishaan/benchcard@v0
+        with:
+          results: bench.json
+          title: Sorting 300k numbers
+          publish-image: true

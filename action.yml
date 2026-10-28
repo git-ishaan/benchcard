@@ -1,0 +1,117 @@
+name: benchcard
+description: Turn benchmark results into an honest share card, add it to the job summary and comment it on the pull request.
+author: git-ishaan
+branding:
+  icon: bar-chart-2
+  color: green
+
+inputs:
+  results:
+    description: Benchmark results file(s), space separated. A target/criterion directory also works.
+    required: true
+  labels:
+    description: Comma-separated names for the results, in input order (for example "base,head").
+    default: ""
+  baseline:
+    description: Result to compare against. Default is the second fastest.
+    default: ""
+  group:
+    description: Group to use when the input has several.
+    default: ""
+  title:
+    description: Small title shown above the headline.
+    default: ""
+  size:
+    description: social, square or readme.
+    default: readme
+  theme:
+    description: dark or light.
+    default: dark
+  accent:
+    description: Accent color as hex, for example "#f97316".
+    default: ""
+  machine:
+    description: Machine line for the footer. Default is detected on the runner (or taken from the results file).
+    default: ""
+  comment:
+    description: Post (or update) one comment on the pull request. Needs `pull-requests: write`.
+    default: "true"
+  publish-image:
+    description: >
+      Commit the PNG to a separate branch so the comment can show the image inline.
+      Needs `contents: write`. Without it, the comment has the table and a link to the image artifact.
+    default: "false"
+  image-branch:
+    description: Branch used by publish-image. Created on first use, unrelated to your code history.
+    default: benchcard-cards
+  output-dir:
+    description: Where the card files are written.
+    default: benchcard-output
+  artifact-name:
+    description: Name of the uploaded artifact with the card files.
+    default: benchcard
+  github-token:
+    description: Token for comments and image publishing.
+    default: ${{ github.token }}
+
+outputs:
+  headline:
+    description: The headline sentence, for example "new is 40× faster than old".
+    value: ${{ steps.render.outputs.headline }}
+  clear:
+    description: "\"true\" when the data shows a clear difference, \"false\" otherwise."
+    value: ${{ steps.render.outputs.clear }}
+  ratio:
+    description: Speedup of the headline result over the baseline (baseline mean / result mean).
+    value: ${{ steps.render.outputs.ratio }}
+  png:
+    description: Path to the PNG card.
+    value: ${{ steps.render.outputs.png }}
+  markdown:
+    description: Path to the Markdown table.
+    value: ${{ steps.render.outputs.markdown }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+
+    - name: Build benchcard
+      shell: bash
+      run: |
+        cd "$GITHUB_ACTION_PATH"
+        npm ci --no-audit --no-fund --loglevel=error
+
+    - name: Render card
+      id: render
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/action/run.mjs" render
+      env:
+        INPUT_RESULTS: ${{ inputs.results }}
+        INPUT_LABELS: ${{ inputs.labels }}
+        INPUT_BASELINE: ${{ inputs.baseline }}
+        INPUT_GROUP: ${{ inputs.group }}
+        INPUT_TITLE: ${{ inputs.title }}
+        INPUT_SIZE: ${{ inputs.size }}
+        INPUT_THEME: ${{ inputs.theme }}
+        INPUT_ACCENT: ${{ inputs.accent }}
+        INPUT_MACHINE: ${{ inputs.machine }}
+        INPUT_OUTPUT_DIR: ${{ inputs.output-dir }}
+
+    - name: Upload card
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ inputs.output-dir }}
+
+    - name: Comment on pull request
+      if: github.event_name == 'pull_request' && inputs.comment == 'true'
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/action/run.mjs" comment
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        INPUT_OUTPUT_DIR: ${{ inputs.output-dir }}
+        INPUT_PUBLISH_IMAGE: ${{ inputs.publish-image }}
+        INPUT_IMAGE_BRANCH: ${{ inputs.image-branch }}
