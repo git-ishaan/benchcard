@@ -28,8 +28,8 @@ inputs:
     description: social, square or readme.
     default: readme
   theme:
-    description: dark or light.
-    default: dark
+    description: dark or light. Empty uses the style's own default.
+    default: ""
   accent:
     description: Accent color as hex, for example "#f97316".
     default: ""

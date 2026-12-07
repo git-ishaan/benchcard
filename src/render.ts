@@ -51,6 +51,12 @@ function loadFonts(): Font[] {
     { name: "Inter", data: file("@fontsource/inter", "inter-latin-700-normal.woff"), weight: 700, style: "normal" },
     { name: "Mono", data: file("@fontsource/jetbrains-mono", "jetbrains-mono-latin-400-normal.woff"), weight: 400, style: "normal" },
     { name: "Mono", data: file("@fontsource/jetbrains-mono", "jetbrains-mono-latin-500-normal.woff"), weight: 500, style: "normal" },
+    { name: "Grotesk", data: file("@fontsource/space-grotesk", "space-grotesk-latin-500-normal.woff"), weight: 500, style: "normal" },
+    { name: "Grotesk", data: file("@fontsource/space-grotesk", "space-grotesk-latin-700-normal.woff"), weight: 700, style: "normal" },
+    { name: "Serif", data: file("@fontsource/instrument-serif", "instrument-serif-latin-400-normal.woff"), weight: 400, style: "normal" },
+    { name: "Serif", data: file("@fontsource/instrument-serif", "instrument-serif-latin-400-italic.woff"), weight: 400, style: "italic" },
+    { name: "Pixel", data: file("@fontsource/silkscreen", "silkscreen-latin-400-normal.woff"), weight: 400, style: "normal" },
+    { name: "Pixel", data: file("@fontsource/silkscreen", "silkscreen-latin-700-normal.woff"), weight: 700, style: "normal" },
   ];
   return fonts;
 }

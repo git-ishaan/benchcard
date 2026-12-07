@@ -38,6 +38,10 @@ export interface CardContext {
   mark: boolean;
   rawUrl: string | undefined;
   transparent: boolean;
+  /** --theme dark. Styles with their own colors pick their dark or light variant from this. */
+  dark: boolean;
+  /** True when the user passed --accent; styles with their own colors then use it instead of theirs. */
+  accentSet: boolean;
 }
 
 export const clip = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
@@ -176,3 +180,49 @@ export const gap = (height: number) => box({ height, flexShrink: 0 });
 
 /** relativeLabel for cards: the bundled fonts have no "≈" glyph, so an unclear result reads "no clear diff". */
 export const cardLabel = (c: Comparison) => (c.clear ? relativeLabel(c) : "no clear diff");
+
+/** Mixes hex color `a` toward hex color `b` by `t` (0 = a, 1 = b). */
+export function mix(a: string, b: string, t: number): string {
+  const [x, y] = [rgb(a), rgb(b)];
+  return `#${x.map((c, i) => Math.round(c + ((y[i] as number) - c) * t).toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** WCAG 2 contrast ratio between two hex colors. */
+export function contrast(a: string, b: string): number {
+  const lum = (hex: string) => {
+    const [r, g, bl] = rgb(hex).map((c) => {
+      const s = c / 255;
+      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    }) as [number, number, number];
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x) as [number, number];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** White or near-black, whichever reads better on `fill`. */
+export const inkOn = (fill: string) => (contrast("#ffffff", fill) >= contrast("#09090b", fill) ? "#ffffff" : "#09090b");
+
+/** A style's own colors for each theme. --accent, when given, replaces the style's accent. */
+export interface Skin {
+  bg: string;
+  fg: string;
+  accent: string;
+}
+
+export function skin(ctx: CardContext, dark: Skin, light: Skin): CardContext {
+  const s = ctx.dark ? dark : light;
+  const accent = ctx.accentSet ? ctx.p.accent : s.accent;
+  const p: Palette = {
+    bg: s.bg,
+    fg: s.fg,
+    muted: mix(s.fg, s.bg, 0.4),
+    track: mix(s.fg, s.bg, 0.92),
+    border: mix(s.fg, s.bg, 0.85),
+    bar: mix(s.fg, s.bg, 0.72),
+    baselineBar: mix(s.fg, s.bg, 0.5),
+    accent,
+    ink: inkOn(accent),
+  };
+  return { ...ctx, p };
+}

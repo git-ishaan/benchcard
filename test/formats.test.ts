@@ -29,6 +29,17 @@ describe("card styles", () => {
     }
   });
 
+  it("uses each style's own theme unless --theme is given, and --accent replaces its accent", async () => {
+    const own = await renderBenchCard(report("hyperfine-two.json"), { size: "social", style: "editorial" });
+    assert.match(own.svg, /#f1ebe0/i, "editorial defaults to its light cream paper");
+    const dark = await renderBenchCard(report("hyperfine-two.json"), { size: "social", style: "editorial", theme: "dark" });
+    assert.match(dark.svg, /#151311/i);
+    const bars = await renderBenchCard(report("hyperfine-two.json"), { size: "social", style: "bars" });
+    assert.match(bars.svg, /#09090b/i, "bars stays dark by default");
+    const accented = await renderBenchCard(report("hyperfine-two.json"), { size: "social", style: "brutal", accent: "#7dd3fc" });
+    assert.match(accented.svg, /#7dd3fc/i);
+  });
+
   it("offers more than twenty styles", () => {
     assert.ok(STYLE_NAMES.length >= 20, String(STYLE_NAMES.length));
   });

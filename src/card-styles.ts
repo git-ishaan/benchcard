@@ -1,6 +1,9 @@
 import {
   bars,
   cardLabel,
+  inkOn,
+  skin,
+  type Palette,
   clip,
   footer,
   gap,
@@ -26,6 +29,8 @@ export interface StyleResult {
   footer?: CardNode;
   hiddenRows: number;
   background?: Record<string, string>;
+  /** The color the accent sits on, for the low-contrast warning (defaults to the theme background). */
+  surface?: string;
 }
 
 export type StyleFn = (ctx: CardContext) => StyleResult;
@@ -41,136 +46,155 @@ const barsStyle: StyleFn = (ctx) => {
   };
 };
 
-/** Just the claim: a very large headline, the interval and the method. */
-const minimalStyle: StyleFn = (ctx) => {
-  const { L } = ctx;
-  const size = Math.round(L.headline * (L.height === undefined ? 1.4 : 1.65));
+/** Swiss poster: one enormous figure in Space Grotesk, an orange accent, nothing else. */
+const minimalStyle: StyleFn = (ctx0) => {
+  const ctx = skin(ctx0, { bg: "#0c0c0b", fg: "#f3f2ec", accent: "#ff5a1f" }, { bg: "#f3f2ec", fg: "#0c0c0b", accent: "#ff4d00" });
+  const { report, p, L } = ctx;
+  const h = report.headline;
+  const size = Math.round(L.headline * (L.width === L.height ? 2.5 : L.height === undefined ? 1.8 : 2.15));
+  const figure =
+    h.emphasis !== undefined
+      ? box(
+          { alignItems: "flex-end", gap: size * 0.1, flexWrap: "wrap" },
+          box({ fontFamily: "Grotesk", fontWeight: 700, fontSize: size, letterSpacing: -size * 0.06, lineHeight: 0.82, color: p.fg }, h.emphasis),
+          box({ fontFamily: "Grotesk", fontWeight: 500, fontSize: Math.round(size * 0.3), letterSpacing: -2, color: p.accent, paddingBottom: size * 0.02 }, h.text.slice(h.emphasis.length).trim()),
+        )
+      : box({ fontFamily: "Grotesk", fontWeight: 700, fontSize: Math.round(L.headline * 1.25), letterSpacing: -3, lineHeight: 0.95, color: p.fg }, h.text);
   return {
     main: box(
       { flexDirection: "column", flexGrow: 1 },
       header(ctx),
-      box({ flexDirection: "column", flexGrow: 1, justifyContent: "center", paddingTop: L.pad * 0.6, paddingBottom: L.pad * 0.6 }, headline(ctx, size), subline(ctx, Math.round(L.sub * 1.15))),
+      box({ flexDirection: "column", flexGrow: 1, justifyContent: "center", paddingTop: L.pad * 0.5, paddingBottom: L.pad * 0.3 }, figure, subline(ctx, Math.round(L.sub * 1.1))),
     ),
     footer: footer(ctx),
     hiddenRows: 0,
-    background: glowBackground(ctx),
+    background: { backgroundColor: p.bg },
+    surface: p.bg,
   };
 };
 
-/** Before → after: the baseline and the headline result side by side as big numbers. */
-const compareStyle: StyleFn = (ctx) => {
+/** Before → after as two cards: the baseline on white, the result on a solid accent card. */
+const compareStyle: StyleFn = (ctx0) => {
+  const ctx = skin(ctx0, { bg: "#131316", fg: "#fafafa", accent: "#3b82f6" }, { bg: "#eeeef1", fg: "#111113", accent: "#2563eb" });
   const { report, p, L } = ctx;
-  const big = Math.round(L.headline * 0.78);
-  const panel = (v: Variant, role: "before" | "after") => {
-    const after = role === "after";
-    return box(
+  const card = ctx.dark ? "#1e1e23" : "#ffffff";
+  const big = Math.round(L.headline * 0.82);
+  const panel = (v: Variant, after: boolean) =>
+    box(
       {
         flexDirection: "column",
         flexGrow: 1,
         flexBasis: 0,
+        minWidth: 0,
         gap: 10,
         padding: L.pad * 0.55,
-        borderRadius: 22,
-        border: `1px solid ${after ? withAlpha(p.accent, 0.45) : p.border}`,
-        backgroundColor: after ? withAlpha(p.accent, 0.08) : p.track,
+        borderRadius: 26,
+        backgroundColor: after ? p.accent : card,
+        color: after ? p.ink : p.fg,
+        boxShadow: ctx.dark ? "none" : "0 1px 2px rgba(0,0,0,0.06), 0 12px 30px rgba(0,0,0,0.06)",
       },
       box(
-        { justifyContent: "space-between", alignItems: "center", fontFamily: "Mono", fontSize: L.footer, color: p.muted, letterSpacing: 2 },
+        { justifyContent: "space-between", alignItems: "center", fontFamily: "Mono", fontSize: L.footer, letterSpacing: 2, opacity: 0.7 },
         box({}, after ? "AFTER" : "BEFORE"),
-        box({ letterSpacing: 0, color: after && report.comparison.clear ? p.accent : p.muted }, after ? cardLabel(report.comparison) : "baseline"),
+        box({ letterSpacing: 0 }, after ? cardLabel(report.comparison) : "baseline"),
       ),
-      box({ fontFamily: "Mono", fontSize: L.font, color: p.fg, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }, v.name),
-      box({ fontSize: big, fontWeight: 700, letterSpacing: -big * 0.03, lineHeight: 1, color: after ? p.accent : p.fg }, formatTime(v.mean)),
-      box({ fontFamily: "Mono", fontSize: L.footer, color: p.muted }, `± ${formatSpread(v.mean, v.stddev)} · ${v.runs.toLocaleString("en-US")} runs`),
+      box({ fontFamily: "Mono", fontSize: L.font, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }, v.name),
+      box({ fontFamily: "Grotesk", fontSize: big, fontWeight: 700, letterSpacing: -big * 0.04, lineHeight: 1, whiteSpace: "nowrap", marginTop: 8 }, formatTime(v.mean)),
+      box({ fontFamily: "Mono", fontSize: L.footer, opacity: 0.7 }, `± ${formatSpread(v.mean, v.stddev)} · ${v.runs.toLocaleString("en-US")} runs`),
     );
-  };
   const others = report.rows.length - 2;
-  const verdict = box(
-    { alignItems: "baseline", gap: 18, flexWrap: "wrap" },
-    headline(ctx, Math.round(L.headline * 0.62)),
-    box({ fontSize: L.sub, color: p.muted }, formatInterval(report.comparison)),
-  );
   return {
     main: box(
       { flexDirection: "column" },
       header(ctx),
       gap(L.pad * 0.55),
-      box({ alignItems: "center", gap: L.pad * 0.35 }, panel(report.baseline, "before"), arrow(p.muted, L.font * 1.6), panel(report.subject, "after")),
+      box({ alignItems: "center", gap: L.pad * 0.3 }, panel(report.baseline, false), arrow(p.muted, L.font * 1.6), panel(report.subject, true)),
       gap(L.pad * 0.55),
-      verdict,
+      box(
+        { alignItems: "baseline", gap: 18, flexWrap: "wrap" },
+        box({ fontFamily: "Grotesk" }, headline(ctx, Math.round(L.headline * 0.6))),
+        box({ fontSize: L.sub, color: p.muted }, formatInterval(report.comparison)),
+      ),
       ...(others > 0 ? [gap(L.rowGap), moreNote(ctx, others, p.muted, "use --style bars to show every result")] : []),
     ),
     footer: footer(ctx),
     hiddenRows: Math.max(0, others),
-    background: glowBackground(ctx),
+    background: { backgroundColor: p.bg },
+    surface: p.bg,
   };
 };
 
-/** The card as a terminal window, for developer-tool launches. */
-const terminalStyle: StyleFn = (ctx) => {
-  const { report, p, L } = ctx;
-  const dark = rgb(p.bg)[0] < 128;
-  const windowBg = dark ? "#0c0c0f" : "#fbfbfb";
+/** A terminal window on a bright gradient wallpaper, like a code screenshot. */
+const terminalStyle: StyleFn = (ctx0) => {
+  const win = "#101016";
+  const accent = ctx0.accentSet ? ctx0.p.accent : "#fde047";
+  const p: Palette = { bg: win, fg: "#e7e7ee", muted: "#8d8d9c", track: "#1d1d27", border: "#2b2b38", bar: "#454556", baselineBar: "#7c7c90", accent, ink: inkOn(accent) };
+  const ctx = { ...ctx0, p };
+  const { report, L } = ctx;
   const { node, hiddenRows } = bars({ ...ctx, L: { ...L, maxRows: Math.max(2, L.maxRows - 1) } });
   const titlebar = box(
-    { alignItems: "center", gap: 8, padding: `${L.footer}px ${L.footer * 1.2}px`, borderBottom: `1px solid ${p.border}` },
-    ...["#ff5f57", "#febc2e", "#28c840"].map((c) => box({ width: 12, height: 12, borderRadius: 12, backgroundColor: c })),
+    { alignItems: "center", gap: 8, padding: `${L.footer}px ${L.footer * 1.2}px` },
+    ...["#ff5f57", "#febc2e", "#28c840"].map((c) => box({ width: 13, height: 13, borderRadius: 13, backgroundColor: c })),
     box({ flexGrow: 1, justifyContent: "center", fontFamily: "Mono", fontSize: L.footer * 0.9, color: p.muted, marginRight: 52 }, clip(`benchcard — ${report.title}`, 60)),
   );
   const prompt = box(
-    { fontFamily: "Mono", fontSize: L.font, color: p.muted, gap: 12 },
-    box({ color: p.accent }, "$"),
+    { fontFamily: "Mono", fontSize: L.font, gap: 12 },
+    box({ color: "#f472b6" }, "$"),
     box({ color: p.fg }, "benchcard"),
+    box({ color: "#67e8f9" }, "results.json"),
   );
   const result = box(
     { flexDirection: "column", gap: 8, fontFamily: "Mono" },
     box(
       { alignItems: "baseline", gap: 16, flexWrap: "wrap" },
-      box({ fontSize: L.font, color: p.muted }, "Headline"),
-      box({ fontSize: Math.round(L.headline * 0.62), fontWeight: 500, color: report.comparison.clear ? p.accent : p.fg, letterSpacing: -1 }, report.headline.text),
+      box({ fontSize: L.font, color: "#c4b5fd" }, "headline"),
+      box({ fontSize: Math.round(L.headline * 0.62), fontWeight: 500, color: report.comparison.clear ? accent : p.fg, letterSpacing: -1 }, report.headline.text),
       box({ fontSize: L.font, color: p.muted }, `(${formatInterval(report.comparison)})`),
     ),
     box({ fontSize: L.font * 0.9, color: p.muted }, `# ${clip(methodLine(report), 110)}`),
   );
   const markRow = ctx.mark
-    ? [box({ justifyContent: "flex-end", fontFamily: "Mono", fontSize: L.footer, color: p.muted, alignItems: "center", gap: 8 }, box({ width: 8, height: 8, borderRadius: 2, backgroundColor: p.accent }), "benchcard")]
+    ? [box({ justifyContent: "flex-end", fontFamily: "Mono", fontSize: L.footer, color: p.muted, alignItems: "center", gap: 8 }, box({ width: 8, height: 8, borderRadius: 2, backgroundColor: accent }), "benchcard")]
     : [];
   const body: CardChild[] = [prompt, gap(L.pad * 0.45), node, gap(L.pad * 0.5), result, ...(ctx.rawUrl ? [box({ fontFamily: "Mono", fontSize: L.footer, color: p.muted, marginTop: 6 }, `# raw results: ${ctx.rawUrl}`)] : [])];
   return {
     main: box(
-      { flexDirection: "column", flexGrow: 1, borderRadius: 18, border: `1px solid ${p.border}`, backgroundColor: windowBg, boxShadow: dark ? "0 30px 60px rgba(0,0,0,0.5)" : "0 30px 60px rgba(0,0,0,0.12)" },
+      { flexDirection: "column", flexGrow: 1, borderRadius: 16, border: "1px solid rgba(255,255,255,0.10)", backgroundColor: win, boxShadow: "0 30px 80px rgba(20,0,40,0.45)" },
       titlebar,
-      box({ flexDirection: "column", flexGrow: 1, justifyContent: "space-between", padding: L.pad * 0.6 }, box({ flexDirection: "column" }, ...body), ...markRow),
+      box({ flexDirection: "column", flexGrow: 1, justifyContent: "space-between", padding: `${L.pad * 0.2}px ${L.pad * 0.6}px ${L.pad * 0.5}px` }, box({ flexDirection: "column" }, ...body), ...markRow),
     ),
     hiddenRows,
-    background: { backgroundColor: p.bg, backgroundImage: `radial-gradient(circle at 50% 0%, ${withAlpha(p.accent, 0.14)} 0%, transparent 55%)` },
+    background: {
+      backgroundColor: ctx0.dark ? "#6d28d9" : "#c4b5fd",
+      backgroundImage: ctx0.dark ? "linear-gradient(135deg, #5b21b6 0%, #db2777 55%, #f97316 100%)" : "linear-gradient(135deg, #a5b4fc 0%, #f9a8d4 55%, #fdba74 100%)",
+    },
+    surface: win,
   };
 };
 
-/** A bold accent-colored card that stands out in a feed. Text color is chosen for contrast. */
+/** A loud gradient card for feeds: violet to pink to orange, or shades of --accent when given. */
 const gradientStyle: StyleFn = (ctx) => {
   const { p, L } = ctx;
-  const end = shade(p.accent, -0.35);
-  const ink = p.ink;
+  const ink = ctx.accentSet ? p.ink : "#ffffff";
   const inkA = (a: number) => withAlpha(ink, a);
-  const onAccent = { ...ctx, p: { ...p, fg: ink, muted: inkA(0.72), border: inkA(0.22), accent: ink } };
-  const { node, hiddenRows } = bars(onAccent, { subject: ink, baseline: inkA(0.55), other: inkA(0.35), track: inkA(0.12), text: ink, muted: inkA(0.72), border: inkA(0.3) });
+  const onAccent = { ...ctx, p: { ...p, fg: ink, muted: inkA(0.78), border: inkA(0.25), accent: ink } };
+  const { node, hiddenRows } = bars(onAccent, { subject: ink, baseline: inkA(0.55), other: inkA(0.35), track: inkA(0.14), text: ink, muted: inkA(0.78), border: inkA(0.3) });
+  const background = ctx.accentSet
+    ? { backgroundColor: p.accent, backgroundImage: `radial-gradient(circle at 0% 0%, rgba(255,255,255,0.28) 0%, transparent 45%), linear-gradient(135deg, ${p.accent} 0%, ${shade(p.accent, -0.35)} 100%)` }
+    : { backgroundColor: "#7c3aed", backgroundImage: "radial-gradient(circle at 85% 0%, rgba(255,255,255,0.25) 0%, transparent 40%), linear-gradient(125deg, #4338ca 0%, #a21caf 48%, #f97316 100%)" };
   return {
     main: box(
       { flexDirection: "column" },
       header(onAccent),
       gap(L.pad * 0.5),
-      headline(onAccent, Math.round(L.headline * 1.08), { emphasis: ink, rest: ink }),
+      box({ fontFamily: "Grotesk" }, headline(onAccent, Math.round(L.headline * 1.1), { emphasis: ink, rest: ink })),
       subline(onAccent),
       gap(L.pad * 0.7),
       node,
     ),
-    footer: footer(onAccent, { text: inkA(0.75), border: inkA(0.22), mark: ink, dot: ink }),
+    footer: footer(onAccent, { text: inkA(0.8), border: inkA(0.25), mark: ink, dot: ink }),
     hiddenRows,
-    background: {
-      backgroundColor: p.accent,
-      backgroundImage: `radial-gradient(circle at 0% 0%, rgba(255,255,255,0.28) 0%, transparent 45%), linear-gradient(135deg, ${p.accent} 0%, ${end} 100%)`,
-    },
+    background,
   };
 };
 
@@ -191,3 +215,20 @@ export const STYLES = {
 
 export type StyleName = keyof typeof STYLES;
 export const STYLE_NAMES = Object.keys(STYLES) as StyleName[];
+
+/** The theme each style looks best in, used when --theme isn't given. Styles not listed default to dark. */
+export const STYLE_THEMES: Partial<Record<StyleName, "dark" | "light">> = {
+  minimal: "light",
+  compare: "light",
+  interval: "light",
+  dots: "light",
+  waffle: "light",
+  race: "light",
+  scoreboard: "light",
+  table: "light",
+  receipt: "light",
+  brutal: "light",
+  split: "light",
+  editorial: "light",
+  glass: "light",
+};

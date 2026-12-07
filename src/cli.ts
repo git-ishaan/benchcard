@@ -38,7 +38,7 @@ Card
                           charts: interval · dots · strip · waffle · race · podium · scoreboard · table · matrix · gauge
                           looks: receipt · blueprint · brutal · crt · split · editorial · pixel · glass
       --size <size>       social (1200×630, default) · square (1080×1080) · readme (wide, all rows)
-      --theme <theme>     dark (default) · light
+      --theme <theme>     dark · light (default: the style's own; bars is dark)
       --accent <hex>      Accent color, e.g. #f97316
       --transparent       No background (pairs well with --size readme)
       --title <text>      Small title above the headline
@@ -123,7 +123,7 @@ export async function main(argv: string[]): Promise<number> {
       throw new UserError("Give a benchmark results file, for example: benchcard results.json\nRun benchcard --help for usage.");
     }
     const size = pick(o.size, SIZES, "social", "--size");
-    const theme = pick(o.theme, THEMES, "dark", "--theme");
+    const theme = o.theme === undefined ? undefined : pick(o.theme, THEMES, "dark", "--theme");
     const style = pick(o.style, STYLE_NAMES, "bars", "--style");
     if (o["inject-id"] !== undefined && o.inject === undefined) throw new UserError("--inject-id needs --inject <file>.");
     if (o.format !== undefined && !isFormat(o.format)) {

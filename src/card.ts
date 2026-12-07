@@ -1,5 +1,5 @@
-import { gap, type CardContext, type Layout, type Palette } from "./card-parts.js";
-import { STYLE_NAMES, STYLES, type StyleName } from "./card-styles.js";
+import { contrast, gap, type CardContext, type Layout, type Palette } from "./card-parts.js";
+import { STYLE_NAMES, STYLE_THEMES, STYLES, type StyleName } from "./card-styles.js";
 import { formatInterval, formatMeasurement } from "./format.js";
 import { UserError } from "./model.js";
 import { box, renderCardTree, type RenderedCard } from "./render.js";
@@ -10,10 +10,12 @@ export type Size = (typeof SIZES)[number];
 export const THEMES = ["dark", "light"] as const;
 export type Theme = (typeof THEMES)[number];
 export { STYLE_NAMES, type StyleName };
+export { contrast };
 
 export interface CardOptions {
   size: Size;
-  theme: Theme;
+  /** Omit to use the style's own default (STYLE_THEMES); styles without one are dark. */
+  theme?: Theme | undefined;
   style?: StyleName;
   accent?: string | undefined;
   transparent?: boolean;
@@ -64,20 +66,21 @@ export async function renderBenchCard(report: Report, opts: CardOptions): Promis
   const layoutFn = STYLES[style];
   if (!layoutFn) throw new UserError(`Unknown --style "${style}". Use one of: ${STYLE_NAMES.join(", ")}.`);
   const L = LAYOUTS[opts.size];
-  const base = PALETTES[opts.theme];
+  const theme: Theme = opts.theme ?? STYLE_THEMES[style] ?? "dark";
+  const base = PALETTES[theme];
   const accent = normalizeHex(opts.accent ?? base.defaultAccent);
   const ink = contrast("#ffffff", accent) >= contrast("#09090b", accent) ? "#ffffff" : "#09090b";
   const p: Palette = { ...base, accent, ink };
 
-  const warnings: string[] = [];
-  const surface = style === "gradient" ? accent : opts.transparent ? (opts.theme === "dark" ? "#000000" : "#ffffff") : base.bg;
-  const foreground = style === "gradient" ? ink : accent;
-  if (contrast(foreground, surface) < 3) {
-    warnings.push(`Accent ${accent} has low contrast on the ${opts.theme} theme (below 3:1). Pick a ${opts.theme === "dark" ? "lighter" : "darker"} color.`);
-  }
-
-  const ctx: CardContext = { report, p, L, mark: opts.mark !== false, rawUrl: opts.rawUrl, transparent: opts.transparent === true };
+  const ctx: CardContext = { report, p, L, mark: opts.mark !== false, rawUrl: opts.rawUrl, transparent: opts.transparent === true, dark: theme === "dark", accentSet: opts.accent !== undefined };
   const out = layoutFn(ctx);
+
+  const warnings: string[] = [];
+  const surface = style === "gradient" ? accent : opts.transparent ? (theme === "dark" ? "#000000" : "#ffffff") : (out.surface ?? base.bg);
+  const foreground = style === "gradient" ? ink : accent;
+  if ((style === "bars" || ctx.accentSet) && contrast(foreground, surface) < 3) {
+    warnings.push(`Accent ${accent} has low contrast on the ${theme} theme of the ${style} style (below 3:1). Pick a ${contrast(surface, "#000000") > 7 ? "darker" : "lighter"} color.`);
+  }
 
   // Satori sizes boxes as content-box, so the padding is subtracted here to keep the card at its exact size.
   const root = box(
@@ -119,18 +122,4 @@ export function normalizeHex(input: string): string {
   if (!m) throw new UserError(`--accent must be a hex color like #4ade80, got "${input}".`);
   const hex = m[1] as string;
   return `#${hex.length === 3 ? [...hex].map((c) => c + c).join("") : hex}`.toLowerCase();
-}
-
-/** WCAG 2 contrast ratio between two hex colors. */
-export function contrast(a: string, b: string): number {
-  const lum = (hex: string) => {
-    const n = parseInt(hex.slice(1), 16);
-    const [r, g, bl] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => {
-      const s = c / 255;
-      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-    }) as [number, number, number];
-    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
-  };
-  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x) as [number, number];
-  return (hi + 0.05) / (lo + 0.05);
 }
