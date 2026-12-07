@@ -9,6 +9,7 @@ import {
   mix,
   moreNote,
   pickRows,
+  shade,
   skin,
   subline,
   withAlpha,
@@ -1036,43 +1037,61 @@ const pixelStyle: StyleFn = (ctx0) => {
   };
 };
 
-/** A frosted panel over vivid blue, violet, pink and green fields. */
+/** Real frosted glass: soft orbs behind, and a panel that shows them blurred (the orbs are redrawn inside it with a blur). */
 const glassStyle: StyleFn = (ctx0) => {
-  const ctx = skin(ctx0, { bg: "#0a1024", fg: "#ffffff", accent: "#a5b4fc" }, { bg: "#eef1ff", fg: "#0f172a", accent: "#4f46e5" });
+  const ctx = skin(ctx0, { bg: "#070a1f", fg: "#ffffff", accent: "#c4b5fd" }, { bg: "#eceefe", fg: "#0f172a", accent: "#4f46e5" });
   const { p, L } = ctx;
+  const W = L.width - 2 * L.pad;
+  const orbColors = ctx.accentSet ? [shade(p.accent, -0.1), shade(p.accent, 0.35), shade(p.accent, -0.4)] : ctx.dark ? ["#8b5cf6", "#06b6d4", "#ec4899"] : ["#818cf8", "#fb923c", "#f472b6"];
+  const orbs: Array<[number, number, number, string]> = [
+    [W * 0.7, -L.pad * 1.1, W * 0.36, orbColors[0] as string],
+    [-L.pad * 0.9, L.width === L.height ? W * 0.62 : L.headline * 2.4, W * (L.width === L.height ? 0.26 : 0.2), orbColors[1] as string],
+    [W * (L.width === L.height ? 0.62 : 0.38), L.width === L.height ? W * 0.78 : L.headline * 3.2, W * (L.width === L.height ? 0.16 : 0.12), orbColors[2] as string],
+  ];
+  const orb = ([x, y, size, color]: [number, number, number, string], blur = 0) =>
+    abs({
+      left: x,
+      top: y,
+      width: size,
+      height: size,
+      borderRadius: 9999,
+      backgroundImage: `radial-gradient(circle at 32% 28%, ${mix(color, "#ffffff", 0.75)} 0%, ${color} 38%, ${shade(color, -0.25)} 75%)`,
+      ...(blur ? { filter: `blur(${blur}px)` } : {}),
+    });
   const { node, hiddenRows } = bars(ctx, {
-    track: ctx.dark ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.75)",
-    baseline: ctx.dark ? "rgba(255,255,255,0.55)" : "rgba(15,23,42,0.45)",
-    other: ctx.dark ? "rgba(255,255,255,0.3)" : "rgba(15,23,42,0.22)",
+    track: ctx.dark ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.7)",
+    baseline: ctx.dark ? "rgba(255,255,255,0.6)" : "rgba(15,23,42,0.45)",
+    other: ctx.dark ? "rgba(255,255,255,0.32)" : "rgba(15,23,42,0.22)",
+    border: ctx.dark ? "rgba(255,255,255,0.3)" : "rgba(15,23,42,0.2)",
   });
-  return {
-    main: box(
-      {
-        flexDirection: "column",
-        padding: L.pad * 0.6,
-        borderRadius: 32,
-        backgroundColor: ctx.dark ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.5)",
-        border: `1px solid ${ctx.dark ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.95)"}`,
-        boxShadow: ctx.dark ? "0 30px 70px rgba(0,0,0,0.4)" : "0 30px 70px rgba(30,27,75,0.16)",
-      },
+  const panel = box(
+    {
+      flexDirection: "column",
+      position: "relative",
+      overflow: "hidden",
+      borderRadius: 30,
+      backgroundColor: p.bg,
+      border: `1.5px solid ${ctx.dark ? "rgba(255,255,255,0.28)" : "rgba(255,255,255,0.95)"}`,
+      boxShadow: ctx.dark ? "0 30px 60px rgba(0,0,0,0.45)" : "0 30px 60px rgba(49,46,129,0.18)",
+    },
+    ...orbs.map((o) => orb(o, 38)),
+    abs({ left: 0, top: 0, right: 0, bottom: 0, backgroundImage: ctx.dark ? "linear-gradient(135deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.03) 100%)" : "linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0.35) 100%)" }),
+    box(
+      { flexDirection: "column", position: "relative", padding: L.pad * 0.6 },
       header(ctx),
       gap(L.pad * 0.4),
-      display(ctx, Math.round(L.headline * 0.9), "Grotesk"),
+      display(ctx, Math.round(L.headline * 0.95), "Grotesk", { emphasis: ctx.dark ? p.accent : p.accent, rest: p.fg }),
       subline(ctx),
       gap(L.pad * 0.5),
       node,
     ),
-    footer: footer(ctx),
+  );
+  return {
+    main: box({ flexDirection: "column", position: "relative" }, ...orbs.map((o) => orb(o)), panel),
+    // Positioned so it paints above the orbs, which are positioned too.
+    footer: box({ flexDirection: "column", position: "relative" }, footer(ctx)),
     hiddenRows,
-    background: {
-      backgroundColor: p.bg,
-      backgroundImage: [
-        "radial-gradient(circle at 10% 20%, #60a5fa 0%, transparent 40%)",
-        "radial-gradient(circle at 90% 15%, #c084fc 0%, transparent 42%)",
-        "radial-gradient(circle at 75% 95%, #f472b6 0%, transparent 42%)",
-        "radial-gradient(circle at 5% 100%, #34d399 0%, transparent 35%)",
-      ].join(", "),
-    },
+    background: { backgroundColor: p.bg },
     surface: p.bg,
   };
 };

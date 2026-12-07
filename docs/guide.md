@@ -129,7 +129,7 @@ Each style has its own look: palette, typeface and background. Without `--theme`
 | `minimal` | light | Swiss poster, Space Grotesk, orange | One enormous figure and the interval |
 | `compare` | light | White and blue cards | Baseline and result side by side as big numbers, then the verdict. Other results are counted, not drawn. |
 | `terminal` | dark | A code window on a violet-to-orange wallpaper | The results inside a terminal window, mono type |
-| `gradient` | n/a | Violet, pink and orange gradient; shades of `--accent` when given | Headline and bars on a loud background |
+| `gradient` | n/a | A dark mesh gradient (pink, amber, violet, blue), or shades of `--accent` when given | A huge white headline, the results on a white card |
 | **Charts** | | | |
 | `interval` | light | A figure from a paper: Instrument Serif, ink on off-white | Speedup of every result over the baseline with its 95% interval, on a log scale with a 1× line |
 | `dots` | light | A notebook chart on a grid, orange marks | Each mean as a dot with a ±1 sd whisker on a time axis from zero |
@@ -149,7 +149,7 @@ Each style has its own look: palette, typeface and background. Without `--theme`
 | `split` | light | Cream and tomato halves | Baseline and result as two halves, the speedup on the seam |
 | `editorial` | light | A magazine page: cream, Instrument Serif, a rust rule | One enormous figure beside a ruled list of results |
 | `pixel` | dark | Arcade night: Silkscreen pixel type on a magenta grid | Bars built from square blocks |
-| `glass` | light | A frosted panel over blue, violet, pink and green fields | Headline and bars |
+| `glass` | dark | Frosted glass: glossy orbs behind a panel that shows them blurred | Headline and bars on the glass panel |
 
 Every style works with every `--size` and keeps the method (tool, runs, machine). Examples are in the [README](../README.md#card-styles).
 

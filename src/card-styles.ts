@@ -172,29 +172,40 @@ const terminalStyle: StyleFn = (ctx0) => {
   };
 };
 
-/** A loud gradient card for feeds: violet to pink to orange, or shades of --accent when given. */
+/** A mesh-gradient poster: a huge white headline on a dark mesh, the results on a white card. */
 const gradientStyle: StyleFn = (ctx) => {
-  const { p, L } = ctx;
-  const ink = ctx.accentSet ? p.ink : "#ffffff";
-  const inkA = (a: number) => withAlpha(ink, a);
-  const onAccent = { ...ctx, p: { ...p, fg: ink, muted: inkA(0.78), border: inkA(0.25), accent: ink } };
-  const { node, hiddenRows } = bars(onAccent, { subject: ink, baseline: inkA(0.55), other: inkA(0.35), track: inkA(0.14), text: ink, muted: inkA(0.78), border: inkA(0.3) });
-  const background = ctx.accentSet
-    ? { backgroundColor: p.accent, backgroundImage: `radial-gradient(circle at 0% 0%, rgba(255,255,255,0.28) 0%, transparent 45%), linear-gradient(135deg, ${p.accent} 0%, ${shade(p.accent, -0.35)} 100%)` }
-    : { backgroundColor: "#7c3aed", backgroundImage: "radial-gradient(circle at 85% 0%, rgba(255,255,255,0.25) 0%, transparent 40%), linear-gradient(125deg, #4338ca 0%, #a21caf 48%, #f97316 100%)" };
+  const { p, L, report } = ctx;
+  const base = ctx.accentSet ? shade(p.accent, -0.78) : "#150d38";
+  const mesh = ctx.accentSet ? [p.accent, shade(p.accent, 0.35), shade(p.accent, -0.35), shade(p.accent, 0.6)] : ["#ff3d7f", "#ffb03a", "#7c3aed", "#3b82f6"];
+  const ink = "#ffffff";
+  const onMesh = { ...ctx, p: { ...p, fg: ink, muted: "rgba(255,255,255,0.78)", border: "rgba(255,255,255,0.25)", accent: ink } };
+  const cardInk = "#141225";
+  const subject = ctx.accentSet ? shade(p.accent, -0.15) : "#5b3df5";
+  const onCard = { ...ctx, p: { ...p, fg: cardInk, muted: "#6b6880", border: "#e6e4ef", track: "#efedf6", accent: subject }, L: { ...L, maxRows: Math.max(2, L.maxRows - 1) } };
+  const { node, hiddenRows } = bars(onCard, { subject, baseline: "#b9b5cc", other: "#d6d3e3" });
+  const big = Math.round(L.headline * (L.width === L.height ? 1.35 : 1.15));
   return {
     main: box(
       { flexDirection: "column" },
-      header(onAccent),
-      gap(L.pad * 0.5),
-      box({ fontFamily: "Grotesk" }, headline(onAccent, Math.round(L.headline * 1.1), { emphasis: ink, rest: ink })),
-      subline(onAccent),
-      gap(L.pad * 0.7),
-      node,
+      header(onMesh),
+      gap(L.pad * 0.45),
+      box({ fontFamily: "Grotesk" }, headline(onMesh, big, { emphasis: ink, rest: ink })),
+      box({ fontSize: L.sub, color: "rgba(255,255,255,0.82)", marginTop: L.sub * 0.6 }, clip(`${report.subject.name} vs ${report.baseline.name}  ·  ${formatInterval(report.comparison)}`, 90)),
+      gap(L.pad * 0.55),
+      box({ flexDirection: "column", padding: `${L.pad * 0.4}px ${L.pad * 0.45}px`, borderRadius: 22, backgroundColor: "#ffffff", boxShadow: "0 24px 50px rgba(10,5,40,0.35)" }, node),
     ),
-    footer: footer(onAccent, { text: inkA(0.8), border: inkA(0.25), mark: ink, dot: ink }),
+    footer: footer(onMesh, { text: "rgba(255,255,255,0.8)", border: "rgba(255,255,255,0.25)", mark: ink, dot: ink }),
     hiddenRows,
-    background,
+    background: {
+      backgroundColor: base,
+      backgroundImage: [
+        `radial-gradient(circle at 100% 0%, ${mesh[0]} 0%, transparent 48%)`,
+        `radial-gradient(circle at 100% 100%, ${mesh[1]} 0%, transparent 45%)`,
+        `radial-gradient(circle at 0% 100%, ${mesh[2]} 0%, transparent 55%)`,
+        `radial-gradient(circle at 45% 0%, ${mesh[3]} 0%, transparent 40%)`,
+      ].join(", "),
+    },
+    surface: base,
   };
 };
 
@@ -230,5 +241,4 @@ export const STYLE_THEMES: Partial<Record<StyleName, "dark" | "light">> = {
   brutal: "light",
   split: "light",
   editorial: "light",
-  glass: "light",
 };

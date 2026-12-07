@@ -11,7 +11,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - `--inject <file>` and `--inject-id <id>` to keep a marked section of a README up to date; idempotent, so it's safe in CI.
 - GitHub Action input `style`.
 - 18 more card styles: charts (`interval`, `dots`, `strip`, `waffle`, `race`, `podium`, `scoreboard`, `table`, `matrix`, `gauge`) and looks (`receipt`, `blueprint`, `brutal`, `crt`, `split`, `editorial`, `pixel`, `glass`). 23 in total.
-- Every style has its own palette, typeface and background, and its own default theme when `--theme` isn't given; `--accent` replaces the style's accent. `minimal`, `compare`, `terminal` and `gradient` got new looks; `bars` is unchanged.
+- Every style has its own palette, typeface and background, and its own default theme when `--theme` isn't given; `--accent` replaces the style's accent. `minimal`, `compare`, `terminal` and `gradient` (now a mesh-gradient poster) got new looks; `bars` is unchanged. `glass` is real frosted glass: the orbs behind it are redrawn blurred inside the panel.
 - Bundled fonts: Space Grotesk, Instrument Serif and Silkscreen, next to Inter and JetBrains Mono.
 
 ### Fixed
