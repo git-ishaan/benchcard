@@ -23,7 +23,14 @@ describe("card styles", () => {
       const readme = await renderBenchCard(report("hyperfine-set.json"), { size: "readme", theme: "dark", style });
       assert.equal(pngSize(readme.png).width, 2400, style);
       assert.match(social.svg, /<title id="card-title">new is 40× faster than old<\/title>/, style);
+      const unclear = await renderBenchCard(report("hyperfine-same.json"), { size: "social", theme: "light", style });
+      assert.deepEqual(pngSize(unclear.png), { width: 1200, height: 630 }, style);
+      assert.match(unclear.svg, /<title id="card-title">No clear difference/, style);
     }
+  });
+
+  it("offers more than twenty styles", () => {
+    assert.ok(STYLE_NAMES.length >= 20, String(STYLE_NAMES.length));
   });
 
   it("compare shows only the headline pair and reports the rest as hidden", async () => {
