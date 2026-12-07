@@ -67,7 +67,7 @@ benchcard <results...> [options]
 | `-o, --out <path>` | `benchcard.png` | Output file. The `.svg` (and `.md` with `--markdown`) is written next to it with the same name. Folders are created if needed. |
 | `--style <style>` | `bars` | one of 23 styles (see [Card styles](#card-styles)) |
 | `--size <size>` | `social` | `social` 1200×630 · `square` 1080×1080 · `readme` 1200 wide, height fits every result, PNG at 2× density |
-| `--theme <theme>` | `dark` | `dark` or `light` |
+| `--theme <theme>` | the style's own | `dark` or `light` |
 | `--accent <hex>` | green | Accent color for the headline number and the winning bar, e.g. `#f97316`. benchcard warns when contrast is below 3:1. |
 | `--transparent` | off | No background. Use with the theme that matches where the image will be shown. |
 | `--title <text>` | group or "a vs b" | Small title above the headline |
@@ -121,40 +121,42 @@ benchcard results.json --machine "GitHub Actions · ubuntu-24.04 · 4 vCPU"
 
 ## Card styles
 
-| Style | Best for | What's on it |
-|-------|----------|--------------|
-| `bars` (default) | Most posts and READMEs | Headline, interval, one bar per result, method footer |
-| `minimal` | Social posts where one number matters | A very large headline, the interval and the method footer |
-| `compare` | Before/after stories (a fix, an upgrade) | Baseline and headline result side by side as big numbers, then the verdict. Other results are counted, not drawn. |
-| `terminal` | Developer-tool launches | The results inside a terminal window, mono type |
-| `gradient` | Standing out in a feed | An accent-colored background; the text color (white or near-black) is picked for contrast automatically |
-| **Charts** | | |
-| `interval` | Showing the statistics are solid | Speedup of every result over the baseline with its 95% interval, on a log scale with a 1× line |
-| `dots` | Results with noisy runs | Each mean as a dot with a ±1 sd whisker on a shared time axis from zero |
-| `strip` | Showing the spread | Every raw measurement as a dot plus the mean; a ±1 sd band when the tool exported no samples. The axis does not start at zero. |
-| `waffle` | Explaining a speedup to non-engineers | 100 squares are the slower result's time; the filled ones are the faster result's share |
-| `race` | Playful launch posts | Lanes on a track: how far each result gets in the time the fastest finishes |
-| `podium` | Library shoot-outs | The three fastest on a podium (block heights are ranks; the numbers are the data) |
-| `scoreboard` | Dashboards and slides | Four stat tiles: speedup, interval, fastest and baseline |
-| `table` | Docs and comparisons | A ranked table with mean, standard deviation and the ratio to the baseline |
-| `matrix` | Many variants | How many times faster each result is than every other (ratio of means) |
-| `gauge` | A single big claim | A dial on a log scale with the interval as a band and the speedup as the needle |
-| **Looks** | | |
-| `receipt` | Social posts with a wink | A till receipt: results as line items, the speedup as the total, and a barcode |
-| `blueprint` | Engineering blogs | Grid paper, outlined bars, a dimension line for the gap and a title block for the method. Monochrome; ignores `--accent`. |
-| `brutal` | Standing out | Poster stock, heavy rules, capitals and one solid accent block |
-| `crt` | Retro and CLI tools | A phosphor screen with scanlines; always dark, `--accent` sets the phosphor color |
-| `split` | Before/after with impact | Two halves, baseline and result, with the speedup on the seam |
-| `editorial` | Blog headers | Swiss layout: one enormous figure beside a ruled list of results |
-| `pixel` | Games and fun projects | Bars built from square blocks on a dotted screen |
-| `glass` | Product pages | A frosted panel over soft accent color fields |
+Each style has its own look: palette, typeface and background. Without `--theme`, a style uses the theme it looks best in (shown below); `--theme dark|light` switches to its other variant. `--accent` replaces the style's own accent color.
 
-Every style works with every `--size` and both `--theme`s, and keeps the method (tool, runs, machine). `blueprint`, `brutal`, `editorial` and `receipt` use their own paper colors, light or dark by `--theme`; `crt` is always dark. Examples are in the [README](../README.md#card-styles).
+| Style | Default theme | Look | What's on it |
+|-------|---------------|------|--------------|
+| `bars` (default) | dark | Black with a green glow | Headline, interval, one bar per result |
+| `minimal` | light | Swiss poster, Space Grotesk, orange | One enormous figure and the interval |
+| `compare` | light | White and blue cards | Baseline and result side by side as big numbers, then the verdict. Other results are counted, not drawn. |
+| `terminal` | dark | A code window on a violet-to-orange wallpaper | The results inside a terminal window, mono type |
+| `gradient` | n/a | Violet, pink and orange gradient; shades of `--accent` when given | Headline and bars on a loud background |
+| **Charts** | | | |
+| `interval` | light | A figure from a paper: Instrument Serif, ink on off-white | Speedup of every result over the baseline with its 95% interval, on a log scale with a 1× line |
+| `dots` | light | A notebook chart on a grid, orange marks | Each mean as a dot with a ±1 sd whisker on a time axis from zero |
+| `strip` | dark | Night data art, glowing cyan and pink dots | Every raw measurement as a dot plus the mean; a ±1 sd band when the tool exported no samples. The axis does not start at zero. |
+| `waffle` | light | Candy coral squares on peach | 100 squares are the slower result's time; the filled ones are the faster result's share |
+| `race` | light | A terracotta running track | How far each result gets in the time the fastest finishes |
+| `podium` | dark | Gold, silver and bronze on indigo with confetti | The three fastest (block heights are ranks; the numbers are the data) |
+| `scoreboard` | light | Bento tiles, the speedup on solid blue | Speedup, interval, fastest and baseline |
+| `table` | light | A doc page with violet pills | A ranked table with mean, standard deviation and the ratio to the baseline |
+| `matrix` | dark | A violet heat map | How many times faster each result is than every other (ratio of means) |
+| `gauge` | dark | A car dial on carbon, orange needle | Log-scale dial with the interval as a band and the speedup as the needle |
+| **Looks** | | | |
+| `receipt` | light | A till receipt on a blue desk with a red MEASURED stamp | Results as line items, the speedup as the total, a barcode |
+| `blueprint` | dark | Blue grid paper, monochrome (ignores `--accent`) | Outlined bars, a dimension line for the gap, a title block for the method |
+| `brutal` | light | Neo-brutalism: hot pink, black outlines, hard shadows, a yellow block and a mint sticker | Headline block and boxed bars |
+| `crt` | dark (always) | An amber phosphor screen with scanlines; `--accent` sets the phosphor | Segment bars and a blinking-cursor headline |
+| `split` | light | Cream and tomato halves | Baseline and result as two halves, the speedup on the seam |
+| `editorial` | light | A magazine page: cream, Instrument Serif, a rust rule | One enormous figure beside a ruled list of results |
+| `pixel` | dark | Arcade night: Silkscreen pixel type on a magenta grid | Bars built from square blocks |
+| `glass` | light | A frosted panel over blue, violet, pink and green fields | Headline and bars |
+
+Every style works with every `--size` and keeps the method (tool, runs, machine). Examples are in the [README](../README.md#card-styles).
 
 ```bash
 benchcard results.json --style compare
-benchcard results.json --style gradient --accent "#2563eb" --size square
-benchcard results.json --style terminal --theme light
+benchcard results.json --style editorial --theme dark
+benchcard results.json --style brutal --accent "#7dd3fc" --size square
 ```
 
 ## Embed formats
@@ -341,7 +343,7 @@ jobs:
 |-------|---------|--------------|
 | `results` | required | Results file(s), space separated, or a criterion directory |
 | `labels`, `baseline`, `group`, `title` | empty | Same as the CLI flags |
-| `style`, `size`, `theme`, `accent` | `bars`, `readme`, `dark`, green | Same as the CLI flags |
+| `style`, `size`, `theme`, `accent` | `bars`, `readme`, the style's own, the style's own | Same as the CLI flags |
 | `machine` | detected on the runner | Same as `--machine` |
 | `comment` | `true` | Post or update one comment on the pull request |
 | `publish-image` | `false` | Commit the PNG to `image-branch` so the comment shows it inline. Without it the comment has the table and a link to the artifact. |

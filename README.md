@@ -17,7 +17,7 @@ That's it: benchcard reads the results file your benchmark tool already writes a
 - **A headline the data supports.** "40× faster", "3% faster" or "No clear difference" — chosen by a 95% confidence interval, never by hope.
 - **The method on every card.** Tool, number of runs, and the machine (CPU, cores, memory, OS, runtime) are always in the footer.
 - **Six benchmark tools, zero config.** hyperfine, vitest bench, tinybench, `go test -bench`, Rust criterion and pytest-benchmark, plus Benchmark.js. Format is detected automatically.
-- **23 card styles, three sizes.** Classics (`bars`, `minimal`, `compare`, `terminal`, `gradient`), honest charts (`interval`, `dots`, `strip`, `waffle`, `race`, `podium`, `scoreboard`, `table`, `matrix`, `gauge`) and looks (`receipt`, `blueprint`, `brutal`, `crt`, `split`, `editorial`, `pixel`, `glass`), each at social (1200×630), square (1080×1080) or README size (every result, 2× sharp).
+- **23 card styles, each with its own look.** From a Swiss poster and a magazine page to a neo-brutalist sticker, a till receipt, a terracotta race track, an arcade screen and honest charts (`interval`, `dots`, `strip`, `waffle`, `matrix`, `gauge`). Each at social (1200×630), square (1080×1080) or README size (every result, 2× sharp), in its own light or dark theme.
 - **Embed it anywhere.** A README badge, a plain-text card for code comments and commits, an HTML snippet for docs sites, a Markdown table, and `--inject` to keep a README section up to date.
 - **Pull request cards.** A GitHub Action that comments the card on every PR.
 
