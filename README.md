@@ -17,7 +17,7 @@ That's it: benchcard reads the results file your benchmark tool already writes a
 - **A headline the data supports.** "40× faster", "3% faster" or "No clear difference" — chosen by a 95% confidence interval, never by hope.
 - **The method on every card.** Tool, number of runs, and the machine (CPU, cores, memory, OS, runtime) are always in the footer.
 - **Six benchmark tools, zero config.** hyperfine, vitest bench, tinybench, `go test -bench`, Rust criterion and pytest-benchmark, plus Benchmark.js. Format is detected automatically.
-- **Five card styles, three sizes.** `bars`, `minimal`, `compare`, `terminal` and `gradient`, each at social (1200×630), square (1080×1080) or README size (every result, 2× sharp).
+- **23 card styles, three sizes.** Classics (`bars`, `minimal`, `compare`, `terminal`, `gradient`), honest charts (`interval`, `dots`, `strip`, `waffle`, `race`, `podium`, `scoreboard`, `table`, `matrix`, `gauge`) and looks (`receipt`, `blueprint`, `brutal`, `crt`, `split`, `editorial`, `pixel`, `glass`), each at social (1200×630), square (1080×1080) or README size (every result, 2× sharp).
 - **Embed it anywhere.** A README badge, a plain-text card for code comments and commits, an HTML snippet for docs sites, a Markdown table, and `--inject` to keep a README section up to date.
 - **Pull request cards.** A GitHub Action that comments the card on every PR.
 
@@ -90,6 +90,34 @@ Pick one with `--style`. All styles work with every size, both themes and `--acc
 | <img src="docs/images/style-gradient.png" width="400" alt="gradient style in green"> | <img src="docs/images/style-gradient-blue.png" width="400" alt="gradient style in blue, 28× faster key lookup"> |
 
 `compare` shows only the headline pair; use `bars` when every result matters.
+
+**Charts**
+
+| `interval` | `dots` |
+|---|---|
+| <img src="docs/images/style-interval.png" width="400" alt="interval style: forest plot of the speedup with its 95% interval on a log scale"> | <img src="docs/images/style-dots.png" width="400" alt="dots style: dot and whisker: each mean with ±1 sd on a time axis"> |
+| `strip` | `waffle` |
+| <img src="docs/images/style-strip.png" width="400" alt="strip style: every raw measurement as a dot, with the mean"> | <img src="docs/images/style-waffle.png" width="400" alt="waffle style: 100 squares are plus's time; 10 filled squares are builder's share"> |
+| `race` | `podium` |
+| <img src="docs/images/style-race.png" width="400" alt="race style: lanes on a track, builder at the finish line"> | <img src="docs/images/style-podium.png" width="400" alt="podium style: the fastest results on a podium"> |
+| `scoreboard` | `table` |
+| <img src="docs/images/style-scoreboard.png" width="400" alt="scoreboard style: four stat tiles: speedup, interval, fastest, baseline"> | <img src="docs/images/style-table.png" width="400" alt="table style: ranked results table"> |
+| `matrix` | `gauge` |
+| <img src="docs/images/style-matrix.png" width="400" alt="matrix style: every result against every other as a ratio grid"> | <img src="docs/images/style-gauge.png" width="400" alt="gauge style: a dial on a log scale pointing at 9.6×"> |
+
+**Looks**
+
+| `receipt` | `blueprint` |
+|---|---|
+| <img src="docs/images/style-receipt.png" width="400" alt="receipt style: a till receipt with the speedup as the total"> | <img src="docs/images/style-blueprint.png" width="400" alt="blueprint style: an engineering drawing on blue grid paper"> |
+| `brutal` | `crt` |
+| <img src="docs/images/style-brutal.png" width="400" alt="brutal style: poster stock, heavy rules and one accent block"> | <img src="docs/images/style-crt.png" width="400" alt="crt style: a green phosphor screen with scanlines"> |
+| `split` | `editorial` |
+| <img src="docs/images/style-split.png" width="400" alt="split style: two halves: plus 5.48 µs and builder 569 ns, 9.6× on the seam"> | <img src="docs/images/style-editorial.png" width="400" alt="editorial style: a Swiss layout with one enormous 9.6×"> |
+| `pixel` | `glass` |
+| <img src="docs/images/style-pixel.png" width="400" alt="pixel style: bars built from square blocks"> | <img src="docs/images/style-glass.png" width="400" alt="glass style: a frosted panel over soft color fields"> |
+
+Every style keeps the method (tool, runs, machine) on the card. Details for each are in the [guide](docs/guide.md#card-styles).
 
 ## Embed it anywhere
 
@@ -164,7 +192,7 @@ Everything is a flag; there is no config file. The ones you'll use most:
 | Flag | What it does |
 |------|--------------|
 | `-o, --out <path>` | Output file (default `benchcard.png`; the `.svg` is written next to it) |
-| `--style bars\|minimal\|compare\|terminal\|gradient` | Card style (default `bars`) |
+| `--style <style>` | Card style (default `bars`); 23 styles, see [Card styles](#card-styles) |
 | `--size social\|square\|readme` | Card size (default `social`) |
 | `--theme dark\|light`, `--accent <hex>`, `--transparent` | Look |
 | `--baseline <name>` | What to compare against (default: the second fastest) |

@@ -22,7 +22,7 @@ inputs:
     description: Small title shown above the headline.
     default: ""
   style:
-    description: bars, minimal, compare, terminal or gradient.
+    description: Any card style, e.g. bars, compare, interval, scoreboard or receipt (see docs/guide.md).
     default: bars
   size:
     description: social, square or readme.

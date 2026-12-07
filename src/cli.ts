@@ -35,6 +35,8 @@ Examples
 Card
   -o, --out <path>        Output file (default benchcard.png). An .svg is written next to it.
       --style <style>     bars (default) · minimal · compare · terminal · gradient
+                          charts: interval · dots · strip · waffle · race · podium · scoreboard · table · matrix · gauge
+                          looks: receipt · blueprint · brutal · crt · split · editorial · pixel · glass
       --size <size>       social (1200×630, default) · square (1080×1080) · readme (wide, all rows)
       --theme <theme>     dark (default) · light
       --accent <hex>      Accent color, e.g. #f97316

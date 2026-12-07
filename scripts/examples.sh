@@ -31,7 +31,7 @@ benchcard - --json -o "$out/stdin.png" < $f/hyperfine-two.json > "$out/summary.j
 benchcard $f/hyperfine-two.json --machine "GitHub Actions · ubuntu-24.04 · 4 cores" --plain -o "$out/plain.png"
 
 # Card styles
-for style in bars minimal compare terminal gradient; do
+for style in bars minimal compare terminal gradient interval dots strip waffle race podium scoreboard table matrix gauge receipt blueprint brutal crt split editorial pixel glass; do
   benchcard $f/go-bench.txt --style "$style" -o "$out/style-$style.png"
 done
 benchcard $f/tinybench-lookup.json --style gradient --accent "#2563eb" --baseline "Array#includes" -o "$out/gradient-blue.png"

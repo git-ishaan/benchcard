@@ -15,3 +15,5 @@ One line each: decision — reason — date.
 - Tests use the Node test runner on compiled output, no test framework — fewer dependencies; works on all supported OSes — 2026-10-28
 - GitHub Action is a composite action calling the CLI, with REST calls via fetch — no extra dependencies and the Action always matches the CLI — 2026-10-28
 - Images in PR comments are optional (publish-image commits to an orphan branch) — GitHub has no API to attach images to comments; table + artifact link works without write access to contents — 2026-10-28
+- New card styles live in src/card-styles-more.ts and use only the bundled Inter and JetBrains Mono — no new font dependencies; charts are drawn as boxes or inline SVG with labels laid over them, since text inside an SVG image has no font — 2026-12-07
+- Chart styles follow the dataviz rules: log scale for ratios, time axes from zero (strip says when it doesn't), podium heights are ranks not data, matrix cells are ratios of means — 2026-12-07

@@ -65,7 +65,7 @@ benchcard <results...> [options]
 | Flag | Default | What it does |
 |------|---------|--------------|
 | `-o, --out <path>` | `benchcard.png` | Output file. The `.svg` (and `.md` with `--markdown`) is written next to it with the same name. Folders are created if needed. |
-| `--style <style>` | `bars` | `bars` · `minimal` · `compare` · `terminal` · `gradient` (see [Card styles](#card-styles)) |
+| `--style <style>` | `bars` | one of 23 styles (see [Card styles](#card-styles)) |
 | `--size <size>` | `social` | `social` 1200×630 · `square` 1080×1080 · `readme` 1200 wide, height fits every result, PNG at 2× density |
 | `--theme <theme>` | `dark` | `dark` or `light` |
 | `--accent <hex>` | green | Accent color for the headline number and the winning bar, e.g. `#f97316`. benchcard warns when contrast is below 3:1. |
@@ -128,8 +128,28 @@ benchcard results.json --machine "GitHub Actions · ubuntu-24.04 · 4 vCPU"
 | `compare` | Before/after stories (a fix, an upgrade) | Baseline and headline result side by side as big numbers, then the verdict. Other results are counted, not drawn. |
 | `terminal` | Developer-tool launches | The results inside a terminal window, mono type |
 | `gradient` | Standing out in a feed | An accent-colored background; the text color (white or near-black) is picked for contrast automatically |
+| **Charts** | | |
+| `interval` | Showing the statistics are solid | Speedup of every result over the baseline with its 95% interval, on a log scale with a 1× line |
+| `dots` | Results with noisy runs | Each mean as a dot with a ±1 sd whisker on a shared time axis from zero |
+| `strip` | Showing the spread | Every raw measurement as a dot plus the mean; a ±1 sd band when the tool exported no samples. The axis does not start at zero. |
+| `waffle` | Explaining a speedup to non-engineers | 100 squares are the slower result's time; the filled ones are the faster result's share |
+| `race` | Playful launch posts | Lanes on a track: how far each result gets in the time the fastest finishes |
+| `podium` | Library shoot-outs | The three fastest on a podium (block heights are ranks; the numbers are the data) |
+| `scoreboard` | Dashboards and slides | Four stat tiles: speedup, interval, fastest and baseline |
+| `table` | Docs and comparisons | A ranked table with mean, standard deviation and the ratio to the baseline |
+| `matrix` | Many variants | How many times faster each result is than every other (ratio of means) |
+| `gauge` | A single big claim | A dial on a log scale with the interval as a band and the speedup as the needle |
+| **Looks** | | |
+| `receipt` | Social posts with a wink | A till receipt: results as line items, the speedup as the total, and a barcode |
+| `blueprint` | Engineering blogs | Grid paper, outlined bars, a dimension line for the gap and a title block for the method. Monochrome; ignores `--accent`. |
+| `brutal` | Standing out | Poster stock, heavy rules, capitals and one solid accent block |
+| `crt` | Retro and CLI tools | A phosphor screen with scanlines; always dark, `--accent` sets the phosphor color |
+| `split` | Before/after with impact | Two halves, baseline and result, with the speedup on the seam |
+| `editorial` | Blog headers | Swiss layout: one enormous figure beside a ruled list of results |
+| `pixel` | Games and fun projects | Bars built from square blocks on a dotted screen |
+| `glass` | Product pages | A frosted panel over soft accent color fields |
 
-Every style works with every `--size`, both `--theme`s and `--accent`, and keeps the method footer. Examples are in the [README](../README.md#card-styles).
+Every style works with every `--size` and both `--theme`s, and keeps the method (tool, runs, machine). `blueprint`, `brutal`, `editorial` and `receipt` use their own paper colors, light or dark by `--theme`; `crt` is always dark. Examples are in the [README](../README.md#card-styles).
 
 ```bash
 benchcard results.json --style compare
