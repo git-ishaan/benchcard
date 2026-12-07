@@ -1,4 +1,5 @@
-import { formatInterval, formatMeasurement } from "./format.js";
+import { formatInterval, formatMeasurement, relativeLabel } from "./format.js";
+import type { Comparison } from "./stats.js";
 import { box, type CardChild, type CardNode } from "./render.js";
 import type { Report, Row } from "./report.js";
 
@@ -172,3 +173,6 @@ export function glowBackground({ p }: CardContext): Record<string, string> {
 }
 
 export const gap = (height: number) => box({ height, flexShrink: 0 });
+
+/** relativeLabel for cards: the bundled fonts have no "≈" glyph, so an unclear result reads "no clear diff". */
+export const cardLabel = (c: Comparison) => (c.clear ? relativeLabel(c) : "no clear diff");

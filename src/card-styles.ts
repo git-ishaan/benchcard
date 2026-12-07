@@ -1,5 +1,6 @@
 import {
   bars,
+  cardLabel,
   clip,
   footer,
   gap,
@@ -14,7 +15,8 @@ import {
   withAlpha,
   type CardContext,
 } from "./card-parts.js";
-import { formatInterval, formatSpread, formatTime, relativeLabel } from "./format.js";
+import { MORE_STYLES } from "./card-styles-more.js";
+import { formatInterval, formatSpread, formatTime } from "./format.js";
 import { box, type CardChild, type CardNode } from "./render.js";
 import type { Variant } from "./model.js";
 
@@ -75,7 +77,7 @@ const compareStyle: StyleFn = (ctx) => {
       box(
         { justifyContent: "space-between", alignItems: "center", fontFamily: "Mono", fontSize: L.footer, color: p.muted, letterSpacing: 2 },
         box({}, after ? "AFTER" : "BEFORE"),
-        box({ letterSpacing: 0, color: after && report.comparison.clear ? p.accent : p.muted }, after ? relativeLabel(report.comparison) : "baseline"),
+        box({ letterSpacing: 0, color: after && report.comparison.clear ? p.accent : p.muted }, after ? cardLabel(report.comparison) : "baseline"),
       ),
       box({ fontFamily: "Mono", fontSize: L.font, color: p.fg, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }, v.name),
       box({ fontSize: big, fontWeight: 700, letterSpacing: -big * 0.03, lineHeight: 1, color: after ? p.accent : p.fg }, formatTime(v.mean)),
@@ -184,6 +186,7 @@ export const STYLES = {
   compare: compareStyle,
   terminal: terminalStyle,
   gradient: gradientStyle,
+  ...MORE_STYLES,
 } satisfies Record<string, StyleFn>;
 
 export type StyleName = keyof typeof STYLES;

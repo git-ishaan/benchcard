@@ -10,6 +10,11 @@ All notable changes to this project are documented here. The format follows [Kee
 - Embed formats: `--badge` (SVG badge + shields.io endpoint JSON, `--badge-label`), `--text` (plain-text card, ASCII with `--plain`), `--html` (self-contained snippet with inline responsive SVG and a data table).
 - `--inject <file>` and `--inject-id <id>` to keep a marked section of a README up to date; idempotent, so it's safe in CI.
 - GitHub Action input `style`.
+- 18 more card styles: charts (`interval`, `dots`, `strip`, `waffle`, `race`, `podium`, `scoreboard`, `table`, `matrix`, `gauge`) and looks (`receipt`, `blueprint`, `brutal`, `crt`, `split`, `editorial`, `pixel`, `glass`). 23 in total.
+
+### Fixed
+
+- `compare` printed an empty box for "≈ same" on unclear results (the bundled fonts have no ≈); cards now say "no clear diff".
 
 ## [0.1.0] - 2026-10-28
 
