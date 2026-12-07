@@ -19,3 +19,4 @@ One line each: decision — reason — date.
 - Chart styles follow the dataviz rules: log scale for ratios, time axes from zero (strip says when it doesn't), podium heights are ranks not data, matrix cells are ratios of means — 2026-12-07
 - Added @fontsource/space-grotesk, @fontsource/instrument-serif and @fontsource/silkscreen (owner approved) — with only Inter and JetBrains Mono every style looked alike; a display grotesk, a serif and a pixel face give the styles distinct voices. Latin .woff files only (satori needs woff) — 2026-12-07
 - Each style picks its own theme when --theme isn't given (STYLE_THEMES); the CLI no longer defaults to dark — a light editorial or brutal card is the point of those styles. bars stays dark so existing default output is unchanged — 2026-12-07
+- npm package is benchcard-cli: npm refused "benchcard" as too similar to "benchmark"; the command and repo stay benchcard — 2026-12-07

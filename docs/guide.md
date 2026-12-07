@@ -18,11 +18,11 @@ Everything you need to go from benchmark results to a card you can post. Read to
 **Requirements:** Node.js 20 or newer. Nothing else: no browser, no native build tools, no network access.
 
 ```bash
-npm install -g github:git-ishaan/benchcard   # from GitHub (needs access to the repository)
+npm install -g benchcard-cli   # installs the `benchcard` command
 benchcard --version
 ```
 
-When benchcard is published to npm, `npx benchcard <file>` will run it without installing.
+Or run it once without installing: `npx benchcard-cli <file>`. (The npm package is `benchcard-cli` because npm treats `benchcard` as too close to `benchmark`; the command is still `benchcard`.)
 
 **From source** (for contributors):
 

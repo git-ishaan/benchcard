@@ -24,7 +24,7 @@ That's it: benchcard reads the results file your benchmark tool already writes a
 ## Quick start
 
 ```bash
-npm install -g benchcard     # or run it once with: npx benchcard results.json
+npm install -g benchcard-cli     # installs the `benchcard` command; or run once: npx benchcard-cli results.json
 ```
 
 1. Benchmark two or more things and export the results. With [hyperfine](https://github.com/sharkdp/hyperfine):

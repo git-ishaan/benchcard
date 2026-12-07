@@ -1,5 +1,5 @@
 {
-  "name": "benchcard",
+  "name": "benchcard-cli",
   "version": "0.1.0",
   "description": "Turn real benchmark results into honest, shareable cards: headline speedup, confidence interval, runs and machine.",
   "keywords": [
