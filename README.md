@@ -23,13 +23,9 @@ That's it: benchcard reads the results file your benchmark tool already writes a
 
 ## Quick start
 
-> benchcard is not on npm yet. Until it is, install it from GitHub (needs access to this repository):
->
-> ```bash
-> npm install -g github:git-ishaan/benchcard
-> ```
->
-> Once published, `npx benchcard results.json` will work with no install.
+```bash
+npm install -g benchcard     # or run it once with: npx benchcard results.json
+```
 
 1. Benchmark two or more things and export the results. With [hyperfine](https://github.com/sharkdp/hyperfine):
 
